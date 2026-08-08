@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
-import { ThrottlerModule } from '@nestjs/throttler';
+import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
+import { APP_GUARD } from '@nestjs/core';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { DatabaseModule } from './database/database.module';
@@ -18,7 +19,17 @@ import { ConversationsModule } from './conversations/conversations.module';
 
 @Module({
     imports: [
-        ThrottlerModule.forRoot([{ ttl: 60000, limit: 60 }]),
+        ThrottlerModule.forRoot([
+            {
+                ttl: 60000,
+                limit: 60,
+                skipIf: (context) => {
+                    if (context.getType() !== 'http') return true;
+                    const url = context.switchToHttp().getRequest().originalUrl || '';
+                    return url.startsWith('/health');
+                },
+            },
+        ]),
         DatabaseModule,
         AuthModule,
         MailModule,
@@ -34,6 +45,6 @@ import { ConversationsModule } from './conversations/conversations.module';
         ConversationsModule,
     ],
     controllers: [AppController],
-    providers: [AppService],
+    providers: [AppService, { provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
 export class AppModule {}

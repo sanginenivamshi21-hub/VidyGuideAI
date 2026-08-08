@@ -13,6 +13,7 @@ import {
   KeyRound, Settings,
 } from 'lucide-react';
 import { useAuth, useRequireRegistered } from '@/hooks/useAuth';
+import { purgeCurrentUserSession, USER_STORAGE_KEY, getCurrentUserId, scopedKey } from '@/lib/userSession';
 
 type Toast = { message: string; type: 'success' | 'error' } | null;
 
@@ -33,7 +34,7 @@ export default function SettingsPage() {
   const [toast, setToast] = useState<Toast>(null);
   const [subNotifs, setSubNotifs] = useState<Record<string, boolean>>(() => {
     if (typeof window !== 'undefined') {
-      const stored = localStorage.getItem('vidyguide_subnotifs');
+      const stored = localStorage.getItem(scopedKey('vidyguide_subnotifs', getCurrentUserId()));
       if (stored) { try { return { resume: true, interview: true, career: true, marketing: false, ...JSON.parse(stored) }; } catch {} }
     }
     return { resume: true, interview: true, career: true, marketing: false };
@@ -41,7 +42,7 @@ export default function SettingsPage() {
   const wasSaving = useRef(false);
 
   useEffect(() => {
-    localStorage.setItem('vidyguide_subnotifs', JSON.stringify(subNotifs));
+    localStorage.setItem(scopedKey('vidyguide_subnotifs', getCurrentUserId()), JSON.stringify(subNotifs));
   }, [subNotifs]);
 
   useEffect(() => {
@@ -180,7 +181,8 @@ export default function SettingsPage() {
     try {
       const res = await fetchWithAuth('/users/account', { method: 'DELETE' });
       if (res.ok) {
-        localStorage.clear();
+        purgeCurrentUserSession();
+        localStorage.removeItem(USER_STORAGE_KEY);
         router.push('/auth');
       }
     } catch { setPasswordMsg(t('settings.pwNetwork')); }
@@ -212,11 +214,11 @@ export default function SettingsPage() {
       if (res.ok) {
         const data = await res.json();
         setProfilePicture(data.profilePicture);
-        const userStr = localStorage.getItem('user');
+        const userStr = localStorage.getItem(USER_STORAGE_KEY);
         if (userStr) {
           const u = JSON.parse(userStr);
           u.profilePicture = data.profilePicture;
-          localStorage.setItem('user', JSON.stringify(u));
+          localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(u));
         }
         setToast({ message: t('settings.savedToast'), type: 'success' });
       }
@@ -227,11 +229,11 @@ export default function SettingsPage() {
     try {
       await fetchWithAuth('/users/profile/picture', { method: 'DELETE' });
       setProfilePicture('');
-      const userStr = localStorage.getItem('user');
+      const userStr = localStorage.getItem(USER_STORAGE_KEY);
       if (userStr) {
         const u = JSON.parse(userStr);
         u.profilePicture = '';
-        localStorage.setItem('user', JSON.stringify(u));
+        localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(u));
       }
     } catch {}
   };
@@ -523,7 +525,7 @@ export default function SettingsPage() {
               <button
                 onClick={async () => {
                   await fetchWithAuth('/auth/logout', { method: 'POST' }).catch(() => {});
-                  localStorage.clear();
+                  purgeCurrentUserSession();
                   router.push('/auth');
                 }}
                 className="btn btn-secondary w-full sm:w-fit justify-start px-3 py-2.5 text-xs"

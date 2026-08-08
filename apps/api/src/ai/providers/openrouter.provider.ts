@@ -1,5 +1,8 @@
 import { Injectable, Logger } from '@nestjs/common';
 import type { AiProvider, AiProviderConfig, ChatMessage } from './ai-provider.interface';
+import { withIdleTimeout } from './stream-guard';
+
+const OPENROUTER_TIMEOUT_MS = 60_000;
 
 @Injectable()
 export class OpenRouterProvider implements AiProvider {
@@ -23,6 +26,26 @@ export class OpenRouterProvider implements AiProvider {
     return !!this.apiKey;
   }
 
+  private async fetchWithTimeout(
+    url: string,
+    init: RequestInit,
+    abortRef?: { controller: AbortController | null },
+  ): Promise<Response> {
+    const controller = new AbortController();
+    if (abortRef) abortRef.controller = controller;
+    const timer = setTimeout(() => controller.abort(), OPENROUTER_TIMEOUT_MS);
+    try {
+      return await fetch(url, { ...init, signal: controller.signal });
+    } catch (err: any) {
+      if (err?.name === 'AbortError') {
+        throw Object.assign(new Error('OpenRouter call exceeded 60s'), { code: 'TIMEOUT' });
+      }
+      throw err;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   async generateText(
     systemPrompt: string,
     userPrompt: string,
@@ -30,7 +53,7 @@ export class OpenRouterProvider implements AiProvider {
     historyMessages: ChatMessage[] = [],
     maxTokens = 2048,
   ): Promise<string> {
-    const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+    const response = await this.fetchWithTimeout('https://openrouter.ai/api/v1/chat/completions', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -66,26 +89,32 @@ export class OpenRouterProvider implements AiProvider {
     historyMessages: ChatMessage[] = [],
     maxTokens = 2048,
   ): Promise<ReadableStream> {
-    const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${this.apiKey}`,
-        'HTTP-Referer': process.env.APP_URL || 'https://vidyguideai.com',
-        'X-Title': 'VidyGuideAI',
+    const url = 'https://openrouter.ai/api/v1/chat/completions';
+    const abortRef: { controller: AbortController | null } = { controller: null };
+    const response = await this.fetchWithTimeout(
+      url,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${this.apiKey}`,
+          'HTTP-Referer': process.env.APP_URL || 'https://vidyguideai.com',
+          'X-Title': 'VidyGuideAI',
+        },
+        body: JSON.stringify({
+          model: this.config.model,
+          messages: [
+            { role: 'system', content: systemPrompt },
+            ...historyMessages,
+            { role: 'user', content: userPrompt },
+          ],
+          temperature,
+          max_tokens: maxTokens,
+          stream: true,
+        }),
       },
-      body: JSON.stringify({
-        model: this.config.model,
-        messages: [
-          { role: 'system', content: systemPrompt },
-          ...historyMessages,
-          { role: 'user', content: userPrompt },
-        ],
-        temperature,
-        max_tokens: maxTokens,
-        stream: true,
-      }),
-    });
+      abortRef,
+    );
 
     if (!response.ok) {
       const err = await response.text();
@@ -102,7 +131,10 @@ export class OpenRouterProvider implements AiProvider {
         try {
           let buffer = '';
           while (true) {
-            const { done, value } = await reader.read();
+            const { done, value } = await withIdleTimeout(
+              reader.read(),
+              () => abortRef.controller?.abort(),
+            );
             if (done) break;
             buffer += decoder.decode(value, { stream: true });
             const lines = buffer.split('\n');
@@ -119,8 +151,12 @@ export class OpenRouterProvider implements AiProvider {
               }
             }
           }
-        } finally {
           controller.close();
+        } catch (err: any) {
+          if (err?.code === 'TIMEOUT') {
+            this.logger.warn('[openrouter] stream idle timeout');
+          }
+          controller.error(err instanceof Error ? err : new Error(String(err)));
         }
       },
     });
@@ -132,7 +168,7 @@ export class OpenRouterProvider implements AiProvider {
     temperature = 0.1,
     maxTokens = 4096,
   ): Promise<T> {
-    const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+    const response = await this.fetchWithTimeout('https://openrouter.ai/api/v1/chat/completions', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

@@ -322,8 +322,15 @@ export class ResumeController {
             ? scriptPath
             : resolve(process.cwd(), 'python', 'resume_pdf.py');
 
+        const ALLOWED_TEMPLATES = ['professional', 'modern', 'minimal', 'google', 'microsoft'];
+        const ALLOWED_COLOR_THEMES = ['emerald', 'blue', 'purple', 'rose', 'amber', 'slate'];
+        const template = ALLOWED_TEMPLATES.includes(body.template) ? body.template : 'professional';
+        const colorTheme = ALLOWED_COLOR_THEMES.includes(body.color_theme) ? body.color_theme : 'emerald';
+
         const payload = JSON.stringify({
             resume_text: body.resume_text || '',
+            template,
+            color_theme: colorTheme,
             name: body.name || '',
             phone: body.phone || '',
             email: body.email || '',
@@ -334,10 +341,34 @@ export class ResumeController {
         const pyProcess = spawn(pythonPath, [script]);
         const chunks: Buffer[] = [];
         let errText = '';
+        let settled = false;
+
+        const finish = (status: number, body: any) => {
+            if (settled) return;
+            settled = true;
+            if (status === 200) {
+                const pdfBuffer = Buffer.concat(chunks);
+                res.setHeader('Content-Type', 'application/pdf');
+                res.setHeader(
+                    'Content-Disposition',
+                    'attachment; filename=resume.pdf',
+                );
+                res.send(pdfBuffer);
+            } else {
+                res.status(status).json(body);
+            }
+        };
+
+        const killTimer = setTimeout(() => {
+            this.logger.error('PDF generation timed out');
+            pyProcess.kill();
+            finish(HttpStatus.INTERNAL_SERVER_ERROR, { error: 'PDF generation timed out' });
+        }, 60_000);
+        killTimer.unref();
 
         pyProcess.on('error', (err) => {
             this.logger.error('Failed to start PDF generation process:', err);
-            res.status(HttpStatus.INTERNAL_SERVER_ERROR).json({
+            finish(HttpStatus.INTERNAL_SERVER_ERROR, {
                 error: 'PDF generation tool is unavailable',
             });
         });
@@ -351,21 +382,15 @@ export class ResumeController {
         });
 
         pyProcess.on('close', (code) => {
+            clearTimeout(killTimer);
             if (code !== 0) {
                 this.logger.error('Python PDF generation failed:', errText);
-                res.status(HttpStatus.INTERNAL_SERVER_ERROR).json({
+                finish(HttpStatus.INTERNAL_SERVER_ERROR, {
                     error: 'PDF generation failed',
                 });
                 return;
             }
-
-            const pdfBuffer = Buffer.concat(chunks);
-            res.setHeader('Content-Type', 'application/pdf');
-            res.setHeader(
-                'Content-Disposition',
-                'attachment; filename=resume.pdf',
-            );
-            res.send(pdfBuffer);
+            finish(200, null);
         });
 
         pyProcess.stdin.write(payload);

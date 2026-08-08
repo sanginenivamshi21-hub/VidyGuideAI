@@ -1,5 +1,7 @@
 'use client';
 
+import { getCurrentUserId } from '@/lib/userSession';
+
 const CACHE_PREFIX = 'vidyguide_cache_';
 const DEFAULT_TTL_MS = 30 * 60 * 1000;
 
@@ -9,6 +11,11 @@ interface CacheEntry<T> {
   ttl: number;
 }
 
+function cacheKeyFor(entry: string): string {
+  const userId = getCurrentUserId();
+  return userId === null ? `${CACHE_PREFIX}${entry}` : `${CACHE_PREFIX}${userId}:${entry}`;
+}
+
 function isExpired(entry: CacheEntry<unknown>): boolean {
   return Date.now() - entry.timestamp > entry.ttl;
 }
@@ -16,17 +23,17 @@ function isExpired(entry: CacheEntry<unknown>): boolean {
 export function setCache<T>(key: string, data: T, ttl = DEFAULT_TTL_MS): void {
   try {
     const entry: CacheEntry<T> = { data, timestamp: Date.now(), ttl };
-    localStorage.setItem(CACHE_PREFIX + key, JSON.stringify(entry));
+    localStorage.setItem(cacheKeyFor(key), JSON.stringify(entry));
   } catch {}
 }
 
 export function getCache<T>(key: string): T | null {
   try {
-    const raw = localStorage.getItem(CACHE_PREFIX + key);
+    const raw = localStorage.getItem(cacheKeyFor(key));
     if (!raw) return null;
     const entry: CacheEntry<T> = JSON.parse(raw);
     if (isExpired(entry)) {
-      localStorage.removeItem(CACHE_PREFIX + key);
+      localStorage.removeItem(cacheKeyFor(key));
       return null;
     }
     return entry.data;
@@ -38,9 +45,11 @@ export function getCache<T>(key: string): T | null {
 export function clearCache(key?: string): void {
   try {
     if (key) {
-      localStorage.removeItem(CACHE_PREFIX + key);
+      localStorage.removeItem(cacheKeyFor(key));
     } else {
-      const keys = Object.keys(localStorage).filter((k) => k.startsWith(CACHE_PREFIX));
+      const userId = getCurrentUserId();
+      const scopedPrefix = userId === null ? CACHE_PREFIX : `${CACHE_PREFIX}${userId}:`;
+      const keys = Object.keys(localStorage).filter((k) => k.startsWith(scopedPrefix));
       keys.forEach((k) => localStorage.removeItem(k));
     }
   } catch {}
@@ -48,7 +57,7 @@ export function clearCache(key?: string): void {
 
 export function getCacheAge(key: string): number | null {
   try {
-    const raw = localStorage.getItem(CACHE_PREFIX + key);
+    const raw = localStorage.getItem(cacheKeyFor(key));
     if (!raw) return null;
     const entry: CacheEntry<unknown> = JSON.parse(raw);
     return Date.now() - entry.timestamp;

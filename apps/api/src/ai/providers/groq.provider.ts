@@ -2,6 +2,9 @@ import { Injectable, Logger } from '@nestjs/common';
 import Groq from 'groq-sdk';
 import type { ChatCompletionMessageParam } from 'groq-sdk/resources/chat/completions';
 import type { AiProvider, AiProviderConfig, ChatMessage } from './ai-provider.interface';
+import { withIdleTimeout } from './stream-guard';
+
+const GROQ_TIMEOUT_MS = 60_000;
 
 @Injectable()
 export class GroqProvider implements AiProvider {
@@ -20,7 +23,7 @@ export class GroqProvider implements AiProvider {
       priority: 1,
     };
     if (apiKey) {
-      this.client = new Groq({ apiKey });
+      this.client = new Groq({ apiKey, timeout: GROQ_TIMEOUT_MS });
     }
   }
 
@@ -82,13 +85,23 @@ export class GroqProvider implements AiProvider {
     const encoder = new TextEncoder();
     return new ReadableStream({
       async start(controller) {
+        const iterator = response[Symbol.asyncIterator]();
         try {
-          for await (const chunk of response) {
-            const content = chunk.choices[0]?.delta?.content || '';
+          while (true) {
+            const chunk = await withIdleTimeout(
+              iterator.next(),
+              () => response.controller.abort(),
+            );
+            if (chunk.done) break;
+            const content = chunk.value.choices?.[0]?.delta?.content || '';
             if (content) controller.enqueue(encoder.encode(content));
           }
-        } finally {
           controller.close();
+        } catch (err: any) {
+          if (err?.code === 'TIMEOUT') {
+            this.logger.warn('[groq] stream idle timeout');
+          }
+          controller.error(err instanceof Error ? err : new Error(String(err)));
         }
       },
     });

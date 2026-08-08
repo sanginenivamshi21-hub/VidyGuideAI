@@ -9,16 +9,21 @@ import {
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { spawn } from 'child_process';
-import { resolve } from 'path';
+import { resolve, basename } from 'path';
 import { existsSync, writeFileSync, unlinkSync } from 'fs';
 import * as os from 'os';
+import { randomBytes } from 'crypto';
 
 @Controller('ocr')
 export class OcrController {
     private readonly logger = new Logger(OcrController.name);
 
     @Post('scan')
-    @UseInterceptors(FileInterceptor('file'))
+    @UseInterceptors(
+        FileInterceptor('file', {
+            limits: { fileSize: 10 * 1024 * 1024 },
+        }),
+    )
     async scanResume(@UploadedFile() file: any) {
         if (!file) {
             throw new HttpException(
@@ -36,10 +41,13 @@ export class OcrController {
             ? scriptPath
             : resolve(process.cwd(), 'python', 'resume_scanner.py');
 
+        const safeName = basename(file.originalname || 'resume')
+            .replace(/[^a-zA-Z0-9._-]/g, '_')
+            .slice(0, 64);
         const tempDir = os.tmpdir();
         const tempFilePath = resolve(
             tempDir,
-            `resume_${Date.now()}_${file.originalname}`,
+            `resume_${Date.now()}_${randomBytes(4).toString('hex')}_${safeName}`,
         );
         writeFileSync(tempFilePath, file.buffer);
 

@@ -1,8 +1,11 @@
 'use client';
 
 import { useState, useCallback, useEffect } from 'react';
+import { getCurrentUserId, scopedKey } from '@/lib/userSession';
 
 const MEMORY_KEY = 'vidyguide_memory';
+
+const scopedMemoryKey = () => scopedKey(MEMORY_KEY, getCurrentUserId());
 
 export interface AIMemory {
   language: string;
@@ -35,7 +38,7 @@ export function useMemory() {
 
   useEffect(() => {
     try {
-      const stored = localStorage.getItem(MEMORY_KEY);
+      const stored = localStorage.getItem(scopedMemoryKey());
       if (stored) {
         const parsed = JSON.parse(stored);
         setMemoryState({ ...DEFAULT_MEMORY, ...parsed });
@@ -46,21 +49,21 @@ export function useMemory() {
   const persist = useCallback((next: AIMemory) => {
     setMemoryState(next);
     try {
-      localStorage.setItem(MEMORY_KEY, JSON.stringify(next));
+      localStorage.setItem(scopedMemoryKey(), JSON.stringify(next));
     } catch {}
   }, []);
 
   const updateMemory = useCallback(<K extends keyof AIMemory>(key: K, value: AIMemory[K]) => {
     setMemoryState((prev) => {
       const next = { ...prev, [key]: value };
-      try { localStorage.setItem(MEMORY_KEY, JSON.stringify(next)); } catch {}
+      try { localStorage.setItem(scopedMemoryKey(), JSON.stringify(next)); } catch {}
       return next;
     });
   }, []);
 
   const clearMemory = useCallback(() => {
     setMemoryState(DEFAULT_MEMORY);
-    try { localStorage.removeItem(MEMORY_KEY); } catch {}
+    try { localStorage.removeItem(scopedMemoryKey()); } catch {}
   }, []);
 
   const getMemoryContext = useCallback((): string => {

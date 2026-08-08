@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { api, fetchWithAuth } from '@/lib/api';
+import { USER_STORAGE_KEY } from '@/lib/userSession';
 import {
   Sparkles, RefreshCw, Upload, AlertCircle, CheckCircle2,
   XCircle, TrendingUp, FileText, Lightbulb, Sword,
@@ -94,7 +95,7 @@ export default function ResumeReviewPage() {
       setAnalysis(merged as any);
       setScanMessage('');
 
-      const userStr = localStorage.getItem('user');
+      const userStr = localStorage.getItem(USER_STORAGE_KEY);
       if (userStr) {
         try {
           const parsedUser = JSON.parse(userStr);

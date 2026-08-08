@@ -170,22 +170,115 @@ export function createEmptyResume(): ResumeData {
   };
 }
 
+import { getUserFromStorage, getCurrentUserId, scopedKey } from '@/lib/userSession';
+
 const STORAGE_KEY = 'vidyguide-resume-data';
 
 export function saveResume(data: ResumeData): void {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    localStorage.setItem(scopedKey(STORAGE_KEY, getCurrentUserId()), JSON.stringify(data));
   } catch {
     /* storage full or unavailable */
   }
 }
 
+/**
+ * Canonical plain-text serialization of the resume form state. Used to build
+ * the PDF when no AI-generated text has been produced yet, so the downloaded
+ * PDF always reflects the current builder data (single source of truth).
+ */
+export function serializeResumeText(data: ResumeData): string {
+  const lines: string[] = [];
+  const { personalInfo } = data;
+
+  if (personalInfo.fullName) lines.push(personalInfo.fullName);
+  if (personalInfo.title) lines.push(personalInfo.title);
+  const contact: string[] = [];
+  if (personalInfo.email) contact.push(personalInfo.email);
+  if (personalInfo.phone) contact.push(personalInfo.phone);
+  if (personalInfo.location) contact.push(personalInfo.location);
+  for (const l of data.socialLinks) {
+    if (l.url) contact.push(`${l.platform}: ${l.url.replace(/^https?:\/\//, '')}`);
+  }
+  if (contact.length > 0) lines.push(contact.join('  |  '));
+  lines.push('');
+
+  const pushSection = (title: string, items: string[]) => {
+    const filtered = items.filter(Boolean);
+    if (filtered.length === 0) return;
+    lines.push(title.toUpperCase(), '');
+    for (const item of filtered) lines.push(`• ${item}`, '');
+  };
+
+  if (personalInfo.summary) {
+    lines.push('PROFESSIONAL SUMMARY', '', personalInfo.summary, '');
+  }
+
+  pushSection('EXPERIENCE', data.experience.map((e) => {
+    const period = `${e.startDate} - ${e.current ? 'Present' : e.endDate}`.trim();
+    const parts = [`${e.role}${e.company ? ' at ' + e.company : ''}`, period, e.location];
+    const text = [parts.filter(Boolean).join('  |  '), e.description, e.achievements ? 'Achievements: ' + e.achievements : '', e.technologies ? 'Tech: ' + e.technologies : ''].filter(Boolean).join('\n');
+    return text;
+  }));
+
+  pushSection('EDUCATION', data.education.map((e) => [
+    `${e.degree}${e.field ? ', ' + e.field : ''}`, e.institution,
+    `${e.startYear} - ${e.endYear}${e.grade ? ', Grade: ' + e.grade : ''}`,
+  ].filter(Boolean).join('\n')));
+
+  pushSection('SKILLS', [data.skills.map((s) => s.name).join(', ')]);
+
+  pushSection('PROJECTS', data.projects.map((p) => [
+    p.title, p.technologies ? 'Technologies: ' + p.technologies : '', p.description,
+  ].filter(Boolean).join('\n')));
+
+  pushSection('CERTIFICATIONS', data.certifications.map((c) => [
+    c.name, c.issuer ? '- ' + c.issuer : '', c.date ? `(${c.date})` : '',
+  ].filter(Boolean).join(' ')));
+
+  pushSection('ACHIEVEMENTS', data.achievements.map((a) => [
+    a.title, a.description || '',
+  ].filter(Boolean).join(': ')));
+
+  pushSection('LANGUAGES', data.languages.map((l) => `${l.name} (${l.proficiency})`));
+
+  pushSection('HOBBIES & INTERESTS', data.interests.map((i) => i));
+
+  return lines.join('\n').trim();
+}
+
 export function loadResume(): ResumeData {
+  const userId = getCurrentUserId();
+  const key = scopedKey(STORAGE_KEY, userId);
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(key);
     if (raw) {
       const parsed = JSON.parse(raw) as ResumeData;
       return parsed;
+    }
+  } catch {
+    /* corrupted data */
+  }
+
+  // Legacy unscoped drafts (pre-isolation versions). Only migrated when the
+  // draft email matches the signed-in user — a different user must never
+  // inherit a previous user's draft.
+  try {
+    const legacyRaw = localStorage.getItem(STORAGE_KEY);
+    if (legacyRaw) {
+      const parsed = JSON.parse(legacyRaw) as ResumeData;
+      if (userId !== null) {
+        const currentUser = getUserFromStorage();
+        const legacyEmail = (parsed.personalInfo?.email || '').trim().toLowerCase();
+        const currentEmail = (currentUser?.email || '').trim().toLowerCase();
+        if (legacyEmail && currentEmail && legacyEmail === currentEmail) {
+          localStorage.setItem(key, legacyRaw);
+          localStorage.removeItem(STORAGE_KEY);
+          return parsed;
+        }
+      } else {
+        return parsed;
+      }
     }
   } catch {
     /* corrupted data */

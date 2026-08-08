@@ -4,9 +4,10 @@ import { useState, useEffect, useCallback, useRef, memo } from 'react';
 import { useRouter } from 'next/navigation';
 import { api, fetchWithAuth } from '@/lib/api';
 import { ROUTES } from '@/lib/routes';
+import { USER_STORAGE_KEY } from '@/lib/userSession';
 import {
   ResumeData, ResumeTemplate,
-  createEmptyResume, saveResume, loadResume,
+  createEmptyResume, saveResume, loadResume, serializeResumeText,
   createEmptyEnhancedExperience, createEmptyEnhancedProject,
   createEmptyEducation, createEmptyCertification, createEmptyAchievement,
   createEmptyVolunteer, createEmptyPublication,
@@ -324,7 +325,7 @@ export default function ResumeBuilderPage() {
       });
       setGeneratedResume(result.resume);
 
-      const userStr = localStorage.getItem('user');
+      const userStr = localStorage.getItem(USER_STORAGE_KEY);
       if (userStr) {
         const user = JSON.parse(userStr);
         if (user.id) {
@@ -349,11 +350,14 @@ export default function ResumeBuilderPage() {
 
   const handleDownloadPdf = async () => {
     try {
+      const resumeText = generatedResume || serializeResumeText(data);
       const resp = await fetchWithAuth('/resume/pdf', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          resume_text: generatedResume,
+          resume_text: resumeText,
+          template: data.template,
+          color_theme: data.colorTheme,
           name: data.personalInfo.fullName,
           phone: data.personalInfo.phone,
           email: data.personalInfo.email,
@@ -372,7 +376,7 @@ export default function ResumeBuilderPage() {
       a.remove();
       window.URL.revokeObjectURL(url);
     } catch {
-      alert('Failed to generate PDF. Make sure reportlab is installed.');
+      alert('Failed to generate PDF. Please try again in a moment.');
     }
   };
 

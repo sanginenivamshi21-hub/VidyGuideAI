@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { api } from '@/lib/api';
 import { useAuth } from '@/hooks/useAuth';
+import { getCurrentUserId, scopedKey } from '@/lib/userSession';
 
 export interface UserSettings {
   theme: string;
@@ -42,11 +43,13 @@ const DEFAULTS: UserSettings = {
   chatHistory: true,
 };
 
+const settingsCacheKey = () => scopedKey('vidyguide_settings', getCurrentUserId());
+
 export function useSettings() {
   const [settings, setSettings] = useState<UserSettings>(() => {
     if (typeof window === 'undefined') return DEFAULTS;
     try {
-      const cached = localStorage.getItem('vidyguide_settings');
+      const cached = localStorage.getItem(settingsCacheKey());
       if (cached) return { ...DEFAULTS, ...JSON.parse(cached) };
     } catch {}
     return DEFAULTS;
@@ -63,7 +66,7 @@ export function useSettings() {
       applyTheme(data.theme || DEFAULTS.theme);
       applyAccent(data.accentColor || DEFAULTS.accentColor);
     } catch {
-      const cached = localStorage.getItem('vidyguide_settings');
+      const cached = localStorage.getItem(settingsCacheKey());
       if (cached) {
         try { setSettings({ ...DEFAULTS, ...JSON.parse(cached) }); } catch {}
       }
@@ -76,7 +79,7 @@ export function useSettings() {
   const updateSettings = useCallback(async (updates: Partial<UserSettings>) => {
     setSettings(prev => {
       const next = { ...prev, ...updates };
-      localStorage.setItem('vidyguide_settings', JSON.stringify(next));
+      localStorage.setItem(settingsCacheKey(), JSON.stringify(next));
       return next;
     });
 

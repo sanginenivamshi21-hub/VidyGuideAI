@@ -32,6 +32,11 @@ export class MentorController {
         res.setHeader('Content-Type', 'text/event-stream');
         res.setHeader('Cache-Control', 'no-cache');
         res.setHeader('Connection', 'keep-alive');
+        res.setHeader('X-Accel-Buffering', 'no');
+
+        const heartbeat = setInterval(() => {
+            res.write(': ping\n\n');
+        }, 15_000);
 
         try {
             const historyMessages = (messages || []).map((m: any) => ({
@@ -62,6 +67,8 @@ export class MentorController {
             const message = 'AI service temporarily unavailable. Please try again shortly.';
             res.write(`data: ${JSON.stringify({ error: message })}\n\n`);
             res.end();
+        } finally {
+            clearInterval(heartbeat);
         }
     }
 

@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { RefreshCw, Lock, Mail, User as UserIcon, ShieldAlert, Send , Leaf } from 'lucide-react';
 import { api } from '@/lib/api';
 import { ROUTES } from '@/lib/routes';
+import { getUserFromStorage, purgeUserSession, USER_STORAGE_KEY } from '@/lib/userSession';
 import { useAuth } from '@/hooks/useAuth';
 
 export default function AuthPage() {
@@ -148,7 +149,11 @@ export default function AuthPage() {
 
   const handleGuest = () => {
     const guestUser = { id: null, username: 'Guest', fullName: 'Guest Candidate', email: '', isVerified: true };
-    localStorage.setItem('user', JSON.stringify(guestUser));
+    // Switching to guest: purge the previous real user's client state.
+    const prev = getUserFromStorage();
+    if (prev && prev.id !== null) purgeUserSession(prev.id, true);
+    else if (prev && prev.id === null) purgeUserSession(null, true);
+    localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(guestUser));
     router.push(ROUTES.CAREER);
   };
 

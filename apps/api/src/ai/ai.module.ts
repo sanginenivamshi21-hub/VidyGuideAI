@@ -17,6 +17,6 @@ import { ConfigValidator } from './config-validator';
     ProviderFactory,
     ConfigValidator,
   ],
-  exports: [AiService],
+  exports: [AiService, ProviderFactory],
 })
 export class AiModule {}

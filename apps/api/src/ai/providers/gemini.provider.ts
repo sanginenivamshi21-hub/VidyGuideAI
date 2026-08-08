@@ -1,5 +1,8 @@
 import { Injectable, Logger } from '@nestjs/common';
 import type { AiProvider, AiProviderConfig, ChatMessage } from './ai-provider.interface';
+import { withIdleTimeout } from './stream-guard';
+
+const GEMINI_CALL_TIMEOUT_MS = 60_000;
 
 @Injectable()
 export class GeminiProvider implements AiProvider {
@@ -14,7 +17,7 @@ export class GeminiProvider implements AiProvider {
     this.config = {
       name: 'gemini',
       apiKey: this.apiKey,
-      model: process.env.GEMINI_MODEL || 'gemini-1.5-flash',
+      model: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
       priority: 2,
     };
   }
@@ -43,6 +46,26 @@ export class GeminiProvider implements AiProvider {
     return contents;
   }
 
+  private async fetchWithTimeout(
+    url: string,
+    init: RequestInit,
+    abortRef?: { controller: AbortController | null },
+  ): Promise<Response> {
+    const controller = new AbortController();
+    if (abortRef) abortRef.controller = controller;
+    const timer = setTimeout(() => controller.abort(), GEMINI_CALL_TIMEOUT_MS);
+    try {
+      return await fetch(url, { ...init, signal: controller.signal });
+    } catch (err: any) {
+      if (err?.name === 'AbortError') {
+        throw Object.assign(new Error('Gemini call exceeded 60s'), { code: 'TIMEOUT' });
+      }
+      throw err;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   async generateText(
     systemPrompt: string,
     userPrompt: string,
@@ -52,7 +75,7 @@ export class GeminiProvider implements AiProvider {
   ): Promise<string> {
     const url = this.buildUrl();
 
-    const response = await fetch(url, {
+    const response = await this.fetchWithTimeout(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -78,15 +101,20 @@ export class GeminiProvider implements AiProvider {
     maxTokens = 2048,
   ): Promise<ReadableStream> {
     const url = this.buildStreamUrl();
+    const abortRef: { controller: AbortController | null } = { controller: null };
 
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: this.buildContents(systemPrompt, userPrompt, historyMessages),
-        generationConfig: { temperature, maxOutputTokens: maxTokens },
-      }),
-    });
+    const response = await this.fetchWithTimeout(
+      url,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: this.buildContents(systemPrompt, userPrompt, historyMessages),
+          generationConfig: { temperature, maxOutputTokens: maxTokens },
+        }),
+      },
+      abortRef,
+    );
 
     if (!response.ok) {
       const err = await response.text();
@@ -103,7 +131,10 @@ export class GeminiProvider implements AiProvider {
         try {
           let buffer = '';
           while (true) {
-            const { done, value } = await reader.read();
+            const { done, value } = await withIdleTimeout(
+              reader.read(),
+              () => abortRef.controller?.abort(),
+            );
             if (done) break;
             buffer += decoder.decode(value, { stream: true });
             const lines = buffer.split('\n');
@@ -118,8 +149,12 @@ export class GeminiProvider implements AiProvider {
               }
             }
           }
-        } finally {
           controller.close();
+        } catch (err: any) {
+          if (err?.code === 'TIMEOUT') {
+            this.logger.warn('[gemini] stream idle timeout');
+          }
+          controller.error(err instanceof Error ? err : new Error(String(err)));
         }
       },
     });
@@ -133,7 +168,7 @@ export class GeminiProvider implements AiProvider {
   ): Promise<T> {
     const url = this.buildUrl();
 
-    const response = await fetch(url, {
+    const response = await this.fetchWithTimeout(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({

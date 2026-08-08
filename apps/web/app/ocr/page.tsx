@@ -8,6 +8,7 @@ import { fetchWithAuth } from '@/lib/api';
 import { ROUTES } from '@/lib/routes';
 import { useI18n } from '@/lib/i18n';
 import { useAnimationsEnabled } from '@/hooks/useAnimations';
+import { getCurrentUserId, scopedKey } from '@/lib/userSession';
 
 export default function OcrScannerPage() {
   const router = useRouter();
@@ -63,7 +64,7 @@ export default function OcrScannerPage() {
   };
 
   const handleSendToFeedback = () => {
-    localStorage.setItem('temp_ocr_text', extractedText);
+    localStorage.setItem(scopedKey('temp_ocr_text', getCurrentUserId()), extractedText);
     router.push(ROUTES.RESUME_REVIEW);
   };
 

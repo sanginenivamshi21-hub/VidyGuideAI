@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { api } from '@/lib/api';
+import { USER_STORAGE_KEY } from '@/lib/userSession';
 import { 
   Compass, 
   Sparkles, 
@@ -278,7 +279,7 @@ export default function CareerPage() {
       } catch {}
 
       // Log history
-      const user = localStorage.getItem('user');
+      const user = localStorage.getItem(USER_STORAGE_KEY);
       if (user) {
         const parsedUser = JSON.parse(user);
         if (parsedUser.id !== null) {
