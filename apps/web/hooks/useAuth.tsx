@@ -69,9 +69,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                 // 4xx = definitely unauthenticated: purge the previous
                 // user's client state. Transient 5xx keeps data for retry.
                 if ((resp.status >= 400 && resp.status < 500) || (refreshResp.status >= 400 && refreshResp.status < 500)) {
-                  purgeUserSession(stored.id);
-                } else {
-                  localStorage.removeItem(USER_STORAGE_KEY);
+                  // Race guard: another login may have replaced the stored
+                  // session while the probe was in flight. Never remove the
+                  // user key of the *current* (newly logged-in) user.
+                  const current = getUserFromStorage();
+                  const currentIsSameUser = !!current && current.id === stored.id;
+                  purgeUserSession(stored.id, currentIsSameUser);
                 }
                 setUser(null);
               }

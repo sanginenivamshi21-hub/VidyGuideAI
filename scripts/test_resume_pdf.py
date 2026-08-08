@@ -47,3 +47,38 @@ for t in ['professional', 'modern', 'minimal', 'google', 'microsoft']:
         with open(p, 'wb') as f:
             f.write(b)
         print(t, c, 'OK', len(b), 'bytes, magic:', b[:5])
+
+# Invalid inputs must fall back safely, never crash
+fallbacks = [
+    ('bogus-template', 'emerald'),
+    ('professional', 'bogus-color'),
+    ('', ''),
+]
+for t, c in fallbacks:
+    try:
+        b = mod.generate_resume_pdf(
+            sample, template=t, color_theme=c,
+        )
+        assert b[:5] == b'%PDF-', f'fallback {t}/{c} did not produce a PDF'
+        print('FALLBACK OK', repr(t), repr(c), len(b), 'bytes')
+    except Exception as e:
+        print('FALLBACK FAIL', repr(t), repr(c), e)
+        raise
+
+# Malformed/empty input must not crash
+try:
+    b = mod.generate_resume_pdf('', template='modern', color_theme='blue')
+    assert b[:5] == b'%PDF-'
+    print('EMPTY-INPUT OK', len(b), 'bytes')
+except Exception as e:
+    print('EMPTY-INPUT FAIL', e)
+    raise
+
+# Distinct templates must produce distinct layouts (not silently one layout)
+import hashlib
+sizes = {}
+for t in ['professional', 'modern', 'minimal', 'google', 'microsoft']:
+    b = mod.generate_resume_pdf(sample, template=t, color_theme='emerald')
+    sizes[t] = len(b)
+assert len(set(sizes.values())) >= 4, f'templates collapsed to one layout: {sizes}'
+print('TEMPLATE-DISTINCT OK', sizes)
