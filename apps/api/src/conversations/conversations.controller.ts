@@ -33,8 +33,16 @@ export class ConversationsController {
     }
 
     @Put(':id')
-    async update(@Param('id') id: string, @Req() req: any, @Body() body: any) {
-        return this.service.update(Number(id), req.user.userId, body);
+    async update(
+        @Param('id') id: string,
+        @Req() req: any,
+        @Body('title') title: string,
+        @Body('pinned') pinned: boolean | undefined,
+    ) {
+        const data: { title?: string; pinned?: boolean } = {};
+        if (title !== undefined) data.title = title;
+        if (pinned !== undefined) data.pinned = pinned;
+        return this.service.update(Number(id), req.user.userId, data);
     }
 
     @Delete(':id')
