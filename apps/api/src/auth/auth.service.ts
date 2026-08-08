@@ -51,7 +51,7 @@ export class AuthService {
         this.logger.log(`[REGISTER] User created: id=${user.id}, email=${email}`);
 
         const otp = this._generateOtp();
-        const otpHash = await bcrypt.hash(otp, 6);
+        const otpHash = await bcrypt.hash(otp, 10);
         const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
 
         await this.prisma.oTP.create({
@@ -116,7 +116,7 @@ export class AuthService {
 
         if (!user.isVerified) {
             const otp = this._generateOtp();
-            const otpHash = await bcrypt.hash(otp, 6);
+            const otpHash = await bcrypt.hash(otp, 10);
             const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
 
             await this.prisma.oTP.create({
@@ -195,7 +195,7 @@ export class AuthService {
         });
 
         const otp = this._generateOtp();
-        const otpHash = await bcrypt.hash(otp, 6);
+        const otpHash = await bcrypt.hash(otp, 10);
         const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
 
         await this.prisma.oTP.create({
@@ -373,7 +373,7 @@ export class AuthService {
         }
 
         const otp = this._generateOtp();
-        const otpHash = await bcrypt.hash(otp, 6);
+        const otpHash = await bcrypt.hash(otp, 10);
         const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
 
         await this.prisma.oTP.create({
