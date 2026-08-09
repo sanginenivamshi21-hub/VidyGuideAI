@@ -542,6 +542,16 @@ button:focus:not(:focus-visible), a:focus:not(:focus-visible) { outline: none; }
   .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 }
 
+/* iOS Safari zooms into any input/textarea/select below 16px on focus.
+   Smallest correct fix: enforce 16px text on form controls on touch screens. */
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
+
 /* =========== Legacy light-mode overrides (kept for parity) =========== */
 :root.light .text-slate-200 { color: #1e293b; }
 :root.light .text-slate-400 { color: #475569; }
