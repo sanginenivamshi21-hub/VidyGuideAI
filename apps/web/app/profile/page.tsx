@@ -7,6 +7,7 @@ import { RefreshCw, Save, User, Map as MapIcon, FileText, Bot, Lock, ShieldCheck
 import { api, fetchWithAuth } from '@/lib/api';
 import { ROUTES } from '@/lib/routes';
 import { useAuth, useRequireRegistered } from '@/hooks/useAuth';
+import { USER_STORAGE_KEY } from '@/lib/userSession';
 import { useI18n } from '@/lib/i18n';
 import { useAnimationsEnabled } from '@/hooks/useAnimations';
 
@@ -190,11 +191,11 @@ export default function ProfilePage() {
       setMessage(t('profile.updated'));
       setPassword('');
       setConfirmPassword('');
-      const userStr = localStorage.getItem('user');
+      const userStr = localStorage.getItem(USER_STORAGE_KEY);
       if (userStr) {
         const u = JSON.parse(userStr);
         u.fullName = data.user.fullName;
-        localStorage.setItem('user', JSON.stringify(u));
+        localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(u));
         refreshUser();
       }
     } catch (err: any) {

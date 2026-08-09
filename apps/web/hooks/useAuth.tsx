@@ -4,6 +4,12 @@ import { useState, useEffect, useCallback, createContext, useContext } from 'rea
 import { useRouter } from 'next/navigation';
 import { API_BASE } from '@/lib/api';
 import { ROUTES } from '@/lib/routes';
+import {
+  USER_STORAGE_KEY,
+  getUserFromStorage,
+  purgeUserSession,
+  purgeCurrentUserSession,
+} from '@/lib/userSession';
 
 export interface User {
   id: number | null;
@@ -44,33 +50,42 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const init = async () => {
-      const stored = localStorage.getItem('user');
+      const stored = getUserFromStorage();
       if (stored) {
-        try {
-          const parsed = JSON.parse(stored);
-          if (parsed && parsed.id !== null) {
+        if (stored.id !== null) {
+          try {
             const resp = await fetch(`${API_BASE}/auth/me`, { credentials: 'include' });
-            const data = await resp.json();
-            if (resp.ok && data.authenticated && data.user) {
-              localStorage.setItem('user', JSON.stringify(data.user));
-              setUser(data.user);
+            const data = await resp.json().catch(() => null);
+            if (resp.ok && data?.authenticated && data.user) {
+              applyUser(data.user);
             } else {
               const refreshResp = await fetch(`${API_BASE}/auth/refresh`, {
                 method: 'POST', credentials: 'include',
               });
-              const refreshData = await refreshResp.json();
-              if (refreshResp.ok && refreshData.user) {
-                localStorage.setItem('user', JSON.stringify(refreshData.user));
-                setUser(refreshData.user);
+              const refreshData = await refreshResp.json().catch(() => null);
+              if (refreshResp.ok && refreshData?.user) {
+                applyUser(refreshData.user);
               } else {
-                localStorage.removeItem('user');
+                // 4xx = definitely unauthenticated: purge the previous
+                // user's client state. Transient 5xx keeps data for retry.
+                if ((resp.status >= 400 && resp.status < 500) || (refreshResp.status >= 400 && refreshResp.status < 500)) {
+                  // Race guard: another login may have replaced the stored
+                  // session while the probe was in flight. Never remove the
+                  // user key of the *current* (newly logged-in) user.
+                  const current = getUserFromStorage();
+                  const currentIsSameUser = !!current && current.id === stored.id;
+                  purgeUserSession(stored.id, currentIsSameUser);
+                }
                 setUser(null);
               }
             }
-          } else {
-            setUser(parsed);
+          } catch {
+            // Network failure: keep the cached user key for the next retry.
+            setUser(null);
           }
-        } catch { setUser(null); }
+        } else {
+          setUser(stored as unknown as User);
+        }
       }
       setLoading(false);
     };
@@ -80,41 +95,51 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const isAuthenticated = user !== null && user.id !== null;
   const isGuest = user !== null && user.id === null;
 
+  const applyUser = useCallback((nextUser: User) => {
+    const prev = getUserFromStorage();
+    if (prev && prev.id !== null && prev.id !== nextUser.id) {
+      purgeUserSession(prev.id, true);
+    }
+    if (prev && prev.id === null && nextUser.id !== null) {
+      purgeUserSession(null, true);
+    }
+    localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(nextUser));
+    setUser(nextUser);
+  }, []);
+
   const refreshUser = useCallback(async () => {
     try {
       const resp = await fetch(`${API_BASE}/auth/me`, { credentials: 'include' });
       const data = await resp.json();
       if (resp.ok && data.authenticated && data.user) {
-        localStorage.setItem('user', JSON.stringify(data.user));
-        setUser(data.user);
+        applyUser(data.user);
       } else {
-        const stored = localStorage.getItem('user');
+        const stored = getUserFromStorage();
         if (stored) {
-          try { setUser(JSON.parse(stored)); } catch { setUser(null); }
+          try { setUser(stored as unknown as User); } catch { setUser(null); }
         } else { setUser(null); }
       }
     } catch {
-      const stored = localStorage.getItem('user');
+      const stored = getUserFromStorage();
       if (stored) {
-        try { setUser(JSON.parse(stored)); } catch { setUser(null); }
+        try { setUser(stored as unknown as User); } catch { setUser(null); }
       } else { setUser(null); }
     }
-  }, []);
+  }, [applyUser]);
 
   const checkSession = useCallback(async () => {
     try {
       const resp = await fetch(`${API_BASE}/auth/me`, { credentials: 'include' });
       const data = await resp.json();
       if (resp.ok && data.authenticated && data.user) {
-        localStorage.setItem('user', JSON.stringify(data.user));
-        setUser(data.user);
+        applyUser(data.user);
         return true;
       }
       return false;
     } catch {
       return false;
     }
-  }, []);
+  }, [applyUser]);
 
   const refreshSession = useCallback(async () => {
     try {
@@ -124,19 +149,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       });
       const data = await resp.json();
       if (resp.ok && data.user) {
-        localStorage.setItem('user', JSON.stringify(data.user));
-        setUser(data.user);
+        applyUser(data.user);
         return true;
       }
       if (data.authenticated === false) {
-        localStorage.removeItem('user');
+        purgeCurrentUserSession();
         setUser(null);
       }
       return false;
     } catch {
       return false;
     }
-  }, []);
+  }, [applyUser]);
 
   const login = useCallback(async (email: string, password: string) => {
     try {
@@ -154,7 +178,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         return { success: false, error: data.message || 'Invalid credentials' };
       }
       if (data.user) {
-        localStorage.setItem('user', JSON.stringify(data.user));
+        const prev = getUserFromStorage();
+        if (prev && prev.id !== null && prev.id !== data.user.id) {
+          purgeUserSession(prev.id, true);
+        }
+        if (prev && prev.id === null) {
+          purgeUserSession(null, true);
+        }
+        localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(data.user));
         setUser(data.user);
       }
       return { success: true };
@@ -192,7 +223,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         return { success: false, error: data.message || 'Invalid or expired OTP code.' };
       }
       if (data.user) {
-        localStorage.setItem('user', JSON.stringify(data.user));
+        const prev = getUserFromStorage();
+        if (prev && prev.id !== null && prev.id !== data.user.id) {
+          purgeUserSession(prev.id, true);
+        }
+        if (prev && prev.id === null) {
+          purgeUserSession(null, true);
+        }
+        localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(data.user));
         setUser(data.user);
       }
       return { success: true };
@@ -223,7 +261,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       await fetch(`${API_BASE}/auth/logout`, { method: 'POST', credentials: 'include' });
     } catch {}
-    localStorage.removeItem('user');
+    purgeCurrentUserSession();
     setUser(null);
   }, []);
 
@@ -235,7 +273,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       email: '',
       isVerified: true,
     };
-    localStorage.setItem('user', JSON.stringify(guestUser));
+    const prev = getUserFromStorage();
+    if (prev && prev.id !== null) {
+      purgeUserSession(prev.id, true);
+    }
+    localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(guestUser));
     setUser(guestUser);
   }, []);
 

@@ -10,7 +10,13 @@ import { MailModule } from '../mail/mail.module';
     imports: [
         PassportModule.register({ defaultStrategy: 'jwt' }),
         JwtModule.register({
-            secret: process.env.JWT_SECRET || 'fallback-secret-key-development',
+            secret:
+                process.env.JWT_SECRET ||
+                (() => {
+                    throw new Error(
+                        'JWT_SECRET is required. Set it in the environment before starting the API.',
+                    );
+                })(),
             signOptions: { expiresIn: '1d' },
         }),
         MailModule,

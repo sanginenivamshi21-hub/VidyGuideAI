@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { api } from '@/lib/api';
+import { USER_STORAGE_KEY } from '@/lib/userSession';
 import {
   Briefcase, Sparkles, RefreshCw, Send, CheckCircle2, ArrowRight, AlertCircle,
   BrainCircuit, ThumbsUp, Award, RotateCcw,
@@ -123,7 +124,7 @@ export default function InterviewPrepPage() {
 
   const saveToHistory = async () => {
     try {
-      const user = localStorage.getItem('user');
+      const user = localStorage.getItem(USER_STORAGE_KEY);
       if (user) {
         const parsedUser = JSON.parse(user);
         if (parsedUser.id !== null) {

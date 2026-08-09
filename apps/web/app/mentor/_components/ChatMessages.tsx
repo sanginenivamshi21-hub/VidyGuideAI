@@ -126,6 +126,9 @@ export default function ChatMessages({
           {groups.map((group, gi) => {
             if (group.length === 1) {
               const msg = group[0];
+              if (msg.role === 'assistant' && !msg.content && thinking) {
+                return <ThinkingStatus key={gi} />;
+              }
               return (
                 <ChatMessage
                   key={gi}
@@ -153,7 +156,7 @@ export default function ChatMessages({
               />
             ));
           })}
-          {thinking && !isStreaming && <ThinkingStatus />}
+          {thinking && messages[messages.length - 1]?.role !== 'assistant' && <ThinkingStatus />}
           {isStreaming && messages[messages.length - 1]?.content === '' && !thinking && <TypingIndicator />}
           <div ref={bottomRef} />
         </div>

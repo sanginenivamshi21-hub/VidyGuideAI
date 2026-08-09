@@ -173,7 +173,7 @@ export default function DashboardPage() {
     <div
       className="relative overflow-hidden surface-card p-5 sm:p-8 rounded-2xl sm:rounded-3xl"
       style={{
-        background: 'linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-card) 55%, var(--accent-10) 130%)',
+        background: 'linear-gradient(135deg, var(--bg-panel) 0%, var(--bg-card) 55%, var(--accent-10) 130%)',
         border: '1px solid var(--border-default)',
       }}
     >

@@ -21,7 +21,12 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
             ]),
             ignoreExpiration: false,
             secretOrKey:
-                process.env.JWT_SECRET || 'fallback-secret-key-development',
+                process.env.JWT_SECRET ||
+                (() => {
+                    throw new Error(
+                        'JWT_SECRET is required. Set it in the environment before starting the API.',
+                    );
+                })(),
         });
     }
 

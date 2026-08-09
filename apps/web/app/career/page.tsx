@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { api } from '@/lib/api';
+import { USER_STORAGE_KEY } from '@/lib/userSession';
 import { 
   Compass, 
   Sparkles, 
@@ -278,7 +279,7 @@ export default function CareerPage() {
       } catch {}
 
       // Log history
-      const user = localStorage.getItem('user');
+      const user = localStorage.getItem(USER_STORAGE_KEY);
       if (user) {
         const parsedUser = JSON.parse(user);
         if (parsedUser.id !== null) {
@@ -353,14 +354,14 @@ export default function CareerPage() {
         <div className="md:col-span-2 flex flex-col gap-6 bg-slate-900/40 border border-slate-800 rounded-3xl p-6 backdrop-blur-md">
           {/* Step 1 */}
           <div className="flex flex-col gap-2">
-            <h3 className="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-2">
-              <span className="text-emerald-400 text-[12px] px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20">Step 1</span>
+            <h3 className="text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider flex items-center gap-2">
+              <span className="text-[12px] px-2 py-0.5 rounded-full" style={{ backgroundColor: 'var(--accent-10)', color: 'var(--accent)', border: '1px solid var(--accent-ring)' }}>Step 1</span>
               Academic Level
             </h3>
             <select
               value={eduKey}
               onChange={(e) => setEduKey(e.target.value)}
-              className="w-full bg-slate-950/80 border border-slate-800 hover:border-slate-700 focus:border-emerald-500 text-white rounded-xl p-3 outline-none text-sm transition-all"
+              className="w-full input-field"
             >
               {Object.keys(EDU_LEVELS).map((key) => (
                 <option key={key} value={key}>
@@ -369,7 +370,10 @@ export default function CareerPage() {
               ))}
             </select>
             {ctx.hint && (
-              <div className="p-2.5 bg-emerald-500/5 border border-emerald-500/10 text-emerald-400 text-xs rounded-xl mt-1 leading-normal font-semibold">
+              <div
+                className="p-2.5 text-xs rounded-xl mt-1 leading-normal font-semibold"
+                style={{ backgroundColor: 'var(--accent-10)', border: '1px solid var(--accent-ring)', color: 'var(--accent)' }}
+              >
                 {ctx.hint}
               </div>
             )}
@@ -379,8 +383,8 @@ export default function CareerPage() {
 
           {/* Step 2 */}
           <div className="flex flex-col gap-4">
-            <h3 className="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-2">
-              <span className="text-emerald-400 text-[12px] px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20">Step 2</span>
+            <h3 className="text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider flex items-center gap-2">
+              <span className="text-[12px] px-2 py-0.5 rounded-full" style={{ backgroundColor: 'var(--accent-10)', color: 'var(--accent)', border: '1px solid var(--accent-ring)' }}>Step 2</span>
               Profile Parameters
             </h3>
 
@@ -392,7 +396,7 @@ export default function CareerPage() {
                 value={extraInfo}
                 onChange={(e) => setExtraInfo(e.target.value)}
                 placeholder={ctx.ph}
-                className="w-full bg-slate-950/80 border border-slate-800 hover:border-slate-700 focus:border-emerald-500 text-white rounded-xl p-3 outline-none text-sm transition-all"
+                className="w-full input-field"
               />
             </div>
 
@@ -404,7 +408,7 @@ export default function CareerPage() {
                   value={skills}
                   onChange={(e) => setSkills(e.target.value)}
                   placeholder="e.g. Java, SQL, Communications"
-                  className="w-full bg-slate-950/80 border border-slate-800 hover:border-slate-700 focus:border-emerald-500 text-white rounded-xl p-3 outline-none text-sm transition-all"
+                  className="w-full input-field"
                 />
               </div>
 
@@ -415,7 +419,7 @@ export default function CareerPage() {
                   value={interests}
                   onChange={(e) => setInterests(e.target.value)}
                   placeholder="e.g. Open-source, Design, Finance"
-                  className="w-full bg-slate-950/80 border border-slate-800 hover:border-slate-700 focus:border-emerald-500 text-white rounded-xl p-3 outline-none text-sm transition-all"
+                  className="w-full input-field"
                 />
               </div>
             </div>
@@ -426,7 +430,7 @@ export default function CareerPage() {
                 <select
                   value={goal}
                   onChange={(e) => setGoal(e.target.value)}
-                  className="w-full bg-slate-950/80 border border-slate-800 hover:border-slate-700 focus:border-emerald-500 text-white rounded-xl p-3 outline-none text-sm transition-all"
+                  className="w-full input-field"
                 >
                   {ctx.goals && ctx.goals.map((g: string) => (
                     <option key={g} value={g}>
@@ -444,24 +448,27 @@ export default function CareerPage() {
                     value={locationInput}
                     onChange={(e) => setLocationInput(e.target.value)}
                     placeholder="e.g. Hyderabad, TS"
-                    className="w-full bg-slate-950/80 border border-slate-800 hover:border-slate-700 focus:border-emerald-500 text-white rounded-xl p-3 outline-none text-sm transition-all"
+                    className="w-full input-field"
                   />
                 </div>
               )}
             </div>
 
             {/* Collapsible Advanced Parameters */}
-            <div className="border border-slate-800 rounded-2xl p-4 bg-slate-950/20">
+            <div className="border rounded-2xl p-4" style={{ borderColor: 'var(--border-default)', backgroundColor: 'var(--bg-card)' }}>
               <button
                 type="button"
                 onClick={() => setShowAdvanced(!showAdvanced)}
-                className="flex items-center justify-between w-full text-xs font-bold text-slate-400 hover:text-white transition-all"
+                className="flex items-center justify-between w-full text-xs font-bold transition-colors"
+                style={{ color: 'var(--text-secondary)' }}
+                aria-expanded={showAdvanced}
+                aria-controls="advanced-params"
               >
                 <span className="flex items-center gap-1.5 uppercase tracking-wider">
-                  <Sliders size={14} className="text-emerald-400" />
+                  <Sliders size={14} style={{ color: 'var(--accent)' }} />
                   Advanced Profiling Parameters (Optional)
                 </span>
-                <span className="text-[12px] bg-slate-800 hover:bg-slate-700 text-slate-300 rounded px-2 py-0.5">
+                <span className="text-[12px] rounded px-2 py-0.5 btn-secondary">
                   {showAdvanced ? 'Hide Options' : 'Show Options'}
                 </span>
               </button>
@@ -475,7 +482,7 @@ export default function CareerPage() {
                       value={cgpa}
                       onChange={(e) => setCgpa(e.target.value)}
                       placeholder="e.g. 8.4 CGPA or 88%"
-                      className="bg-slate-950/80 border border-slate-800 text-white rounded-lg p-2 outline-none text-xs"
+                      className="input-field input-field-sm"
                     />
                   </div>
 
@@ -486,7 +493,7 @@ export default function CareerPage() {
                       value={languages}
                       onChange={(e) => setLanguages(e.target.value)}
                       placeholder="e.g. Java, Python, TypeScript"
-                      className="bg-slate-950/80 border border-slate-800 text-white rounded-lg p-2 outline-none text-xs"
+                      className="input-field input-field-sm"
                     />
                   </div>
 
@@ -497,7 +504,7 @@ export default function CareerPage() {
                       value={dreamJob}
                       onChange={(e) => setDreamJob(e.target.value)}
                       placeholder="e.g. AI Researcher, VP of Finance"
-                      className="bg-slate-950/80 border border-slate-800 text-white rounded-lg p-2 outline-none text-xs"
+                      className="input-field input-field-sm"
                     />
                   </div>
 
@@ -508,7 +515,7 @@ export default function CareerPage() {
                       value={expectedSalary}
                       onChange={(e) => setExpectedSalary(e.target.value)}
                       placeholder="e.g. ₹6-10 LPA"
-                      className="bg-slate-950/80 border border-slate-800 text-white rounded-lg p-2 outline-none text-xs"
+                      className="input-field input-field-sm"
                     />
                   </div>
 
@@ -519,7 +526,7 @@ export default function CareerPage() {
                       value={targetCompany}
                       onChange={(e) => setTargetCompany(e.target.value)}
                       placeholder="e.g. TCS, Infosys, SBI, Microsoft"
-                      className="bg-slate-950/80 border border-slate-800 text-white rounded-lg p-2 outline-none text-xs"
+                      className="input-field input-field-sm"
                     />
                   </div>
 
@@ -530,7 +537,7 @@ export default function CareerPage() {
                       value={preferredCountry}
                       onChange={(e) => setPreferredCountry(e.target.value)}
                       placeholder="e.g. India, USA, Germany"
-                      className="bg-slate-950/80 border border-slate-800 text-white rounded-lg p-2 outline-none text-xs"
+                      className="input-field input-field-sm"
                     />
                   </div>
 
@@ -541,7 +548,7 @@ export default function CareerPage() {
                       value={studyHours}
                       onChange={(e) => setStudyHours(e.target.value)}
                       placeholder="e.g. 3-4 hours"
-                      className="bg-slate-950/80 border border-slate-800 text-white rounded-lg p-2 outline-none text-xs"
+                      className="input-field input-field-sm"
                     />
                   </div>
 
@@ -552,7 +559,7 @@ export default function CareerPage() {
                       value={timeline}
                       onChange={(e) => setTimeline(e.target.value)}
                       placeholder="e.g. 6 Months, 1 Year"
-                      className="bg-slate-950/80 border border-slate-800 text-white rounded-lg p-2 outline-none text-xs"
+                      className="input-field input-field-sm"
                     />
                   </div>
 
@@ -564,14 +571,14 @@ export default function CareerPage() {
                         value={linkedin}
                         onChange={(e) => setLinkedin(e.target.value)}
                         placeholder="LinkedIn"
-                        className="bg-slate-950/80 border border-slate-800 text-white rounded-lg p-1.5 outline-none text-[12px]"
+                        className="input-field input-field-sm"
                       />
                       <input
                         type="text"
                         value={github}
                         onChange={(e) => setGithub(e.target.value)}
                         placeholder="GitHub"
-                        className="bg-slate-950/80 border border-slate-800 text-white rounded-lg p-1.5 outline-none text-[12px]"
+                        className="input-field input-field-sm"
                       />
                     </div>
                   </div>
@@ -583,7 +590,7 @@ export default function CareerPage() {
                       value={certificates}
                       onChange={(e) => setCertificates(e.target.value)}
                       placeholder="e.g. AWS Certified, Node project"
-                      className="bg-slate-950/80 border border-slate-800 text-white rounded-lg p-2 outline-none text-xs"
+                      className="input-field input-field-sm"
                     />
                   </div>
 
@@ -596,7 +603,7 @@ export default function CareerPage() {
                           value={strengths}
                           onChange={(e) => setStrengths(e.target.value)}
                           placeholder="e.g. Fast learner, problem solver"
-                          className="bg-slate-950/80 border border-slate-800 text-white rounded-lg p-2 outline-none text-xs"
+                          className="input-field input-field-sm"
                         />
                       </div>
                       <div className="flex flex-col gap-0.5">
@@ -606,7 +613,7 @@ export default function CareerPage() {
                           value={weaknesses}
                           onChange={(e) => setWeaknesses(e.target.value)}
                           placeholder="e.g. Stage fear, bad writing"
-                          className="bg-slate-950/80 border border-slate-800 text-white rounded-lg p-2 outline-none text-xs"
+                          className="input-field input-field-sm"
                         />
                       </div>
                     </div>
@@ -622,7 +629,7 @@ export default function CareerPage() {
                 onChange={(e) => setNote(e.target.value)}
                 placeholder="e.g. Need low-budget study options, part-time jobs..."
                 rows={3}
-                className="w-full bg-slate-950/80 border border-slate-800 hover:border-slate-700 focus:border-emerald-500 text-white rounded-xl p-3 outline-none text-sm transition-all resize-none"
+                className="w-full input-field resize-none"
               />
             </div>
 
@@ -630,12 +637,12 @@ export default function CareerPage() {
             <div className="flex flex-col gap-1.5 mt-2">
               <div className="flex justify-between items-center text-xs font-semibold">
                 <span className="text-slate-400 uppercase tracking-wider">Profiling Score</span>
-                <span className="text-emerald-400">{completeness()}%</span>
+                <span style={{ color: 'var(--accent)' }}>{completeness()}%</span>
               </div>
-              <div className="w-full h-1.5 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+              <div className="w-full h-1.5 bg-[var(--bg-input)] rounded-full overflow-hidden border border-[var(--border-default)]">
                 <div
-                  className="h-full bg-emerald-500 transition-all duration-300 shadow-md shadow-emerald-500/30"
-                  style={{ width: `${completeness()}%` }}
+                  className="h-full transition-all duration-300 shadow-md"
+                  style={{ width: `${completeness()}%`, backgroundColor: 'var(--accent)', boxShadow: '0 0 10px var(--accent-20)' }}
                 />
               </div>
             </div>
@@ -644,17 +651,17 @@ export default function CareerPage() {
 
         {/* Trending Careers Column */}
         <div className="flex flex-col gap-4 col-span-1">
-          <h3 className="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-1.5">
+          <h3 className="text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider flex items-center gap-1.5">
             🔥 Top Path for {eduLvl.toUpperCase()}
           </h3>
           <div className="flex flex-col gap-3 overflow-y-auto max-h-[460px] pr-1 scrollbar-thin scrollbar-thumb-slate-800">
             {TRENDING[trendingKey]?.map((item) => (
               <div
                 key={item}
-                className="p-4 bg-slate-900/60 border border-slate-800 hover:border-emerald-500/30 rounded-2xl hover:translate-x-1 transition-all duration-200"
+                className="p-4 bg-slate-900/60 border border-slate-800 rounded-2xl"
               >
-                <div className="font-bold text-emerald-400 text-xs mb-1">{item}</div>
-                <div className="text-[12px] text-slate-400 leading-normal">{TRENDING_DESC[item]}</div>
+                <div className="font-bold text-xs mb-1" style={{ color: 'var(--accent)' }}>{item}</div>
+                <div className="text-[12px] leading-normal" style={{ color: 'var(--text-secondary)' }}>{TRENDING_DESC[item]}</div>
               </div>
             ))}
           </div>
@@ -662,7 +669,7 @@ export default function CareerPage() {
       </div>
 
       {error && (
-        <div className="p-4 bg-red-950/20 border border-red-500/30 text-red-400 text-xs rounded-xl flex items-center justify-center gap-2 max-w-xl mx-auto w-full">
+        <div className="p-4 alert-error text-xs rounded-2xl flex items-center justify-center gap-2 max-w-xl mx-auto w-full">
           <span>{error}</span>
         </div>
       )}
@@ -674,7 +681,7 @@ export default function CareerPage() {
           <select
             value={language}
             onChange={(e) => setLanguage(e.target.value)}
-            className="bg-slate-950 border border-slate-800 hover:border-slate-700 focus:border-emerald-500 text-white rounded-lg px-4 py-2 outline-none text-xs transition-all font-semibold cursor-pointer"
+            className="select-field input-field-sm"
           >
             {Object.keys(SUPPORTED_LANGUAGES).map((langName) => (
               <option key={langName} value={langName}>
@@ -687,7 +694,7 @@ export default function CareerPage() {
         <button
           onClick={handleGenerate}
           disabled={loading}
-          className="flex-1 w-full md:w-auto flex items-center justify-center gap-2 py-3.5 bg-emerald-500 hover:bg-emerald-600 active:scale-[0.99] disabled:opacity-40 disabled:pointer-events-none text-white font-bold text-sm rounded-xl shadow-lg shadow-emerald-500/20 transition-all"
+          className="btn-primary flex-1 w-full md:w-auto flex items-center justify-center gap-2 py-3.5 rounded-xl"
         >
           {loading ? (
             <>
@@ -707,7 +714,7 @@ export default function CareerPage() {
       {result && (
         <div className="flex flex-col gap-8 mt-6 border-t border-slate-800 pt-10">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-            <h3 className="text-xl font-bold text-white flex items-center gap-2">
+            <h3 className="text-xl font-bold text-[var(--text-primary)] flex items-center gap-2">
               <Sparkles size={14} className="inline-block" style={{ color: 'var(--accent)' }} /> Your Personalised Guidance
             </h3>
             <div className="flex items-center gap-2 w-full md:w-auto">
@@ -715,8 +722,8 @@ export default function CareerPage() {
                 onClick={() => setShowRoadmap(!showRoadmap)}
                 className={`flex-1 md:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-xl border text-xs font-bold transition-all duration-200 ${
                   showRoadmap
-                    ? 'bg-purple-500/10 text-purple-400 border-purple-500/40 shadow-sm'
-                    : 'bg-slate-950 border-slate-800 hover:border-slate-700 text-slate-400 hover:text-white'
+                    ? 'btn-soft'
+                    : 'btn-secondary'
                 }`}
               >
                 <Map size={14} />
@@ -724,7 +731,8 @@ export default function CareerPage() {
               </button>
               <button
                 onClick={handleClear}
-                className="p-2 rounded-xl bg-slate-950 border border-slate-800 hover:border-red-500/40 text-slate-400 hover:text-red-400 transition-all duration-200"
+                className="p-2 rounded-xl icon-btn"
+                style={{ color: 'var(--text-tertiary)' }}
                 title="Clear results"
               >
                 <Trash2 size={16} />
@@ -734,26 +742,26 @@ export default function CareerPage() {
 
           {/* Premium Timeline Roadmap visualizer */}
           {showRoadmap && milestones.length > 0 && (
-            <div className="bg-slate-950 border border-slate-800 rounded-3xl p-6 flex flex-col gap-6 shadow-2xl animate-fadeIn">
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-slate-800 pb-4 gap-4">
+            <div className="bg-slate-900/30 border border-slate-800/60 rounded-3xl p-6 flex flex-col gap-6 shadow-lg backdrop-blur-lg animate-fadeIn">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-slate-800/60 pb-4 gap-4">
                 <div className="flex items-center gap-2.5">
                   <span className="text-2xl">🗺️</span>
                   <div>
-                    <h4 className="text-sm font-bold text-white">Visual Career Roadmap Timeline</h4>
-                    <p className="text-[12px] text-slate-400 leading-normal">Chronological steps matching your goal. Click checkboxes to track completed stages.</p>
+                    <h4 className="text-sm font-bold" style={{ color: 'var(--text-primary)' }}>Visual Career Roadmap Timeline</h4>
+                    <p className="text-[12px] leading-normal" style={{ color: 'var(--text-secondary)' }}>Chronological steps matching your goal. Click checkboxes to track completed stages.</p>
                   </div>
                 </div>
 
                 {/* Progress metrics */}
-                <div className="flex items-center gap-3 bg-slate-900 border border-slate-800 rounded-2xl p-3 shrink-0">
+                <div className="flex items-center gap-3 rounded-2xl p-3 shrink-0" style={{ backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-default)' }}>
                   <div className="flex flex-col gap-0.5">
-                    <span className="text-[8px] font-bold text-slate-500 uppercase tracking-widest leading-none">Overall Progress</span>
-                    <span className="text-xs font-extrabold text-white">{roadmapProgress}% Complete</span>
+                    <span className="text-[8px] font-bold uppercase tracking-widest leading-none" style={{ color: 'var(--text-tertiary)' }}>Overall Progress</span>
+                    <span className="text-xs font-extrabold" style={{ color: 'var(--text-primary)' }}>{roadmapProgress}% Complete</span>
                   </div>
-                  <div className="w-16 h-1.5 bg-slate-950 border border-slate-800 rounded-full overflow-hidden shrink-0">
-                    <div 
-                      className="h-full bg-emerald-500 transition-all duration-300 shadow-md shadow-emerald-500/35"
-                      style={{ width: `${roadmapProgress}%` }}
+                  <div className="w-16 h-1.5 rounded-full overflow-hidden shrink-0" style={{ backgroundColor: 'var(--bg-tertiary)' }}>
+                    <div
+                      className="h-full transition-all duration-300"
+                      style={{ width: `${roadmapProgress}%`, backgroundColor: 'var(--accent)', boxShadow: '0 0 8px var(--accent-ring)' }}
                     />
                   </div>
                 </div>
@@ -765,20 +773,25 @@ export default function CareerPage() {
                   const isCompleted = completedMilestones.includes(idx);
                   return (
                     <div key={idx} className="flex items-center shrink-0">
-                      <div className={`w-[240px] bg-slate-900/60 border rounded-2xl p-5 flex flex-col justify-between gap-4 relative transition-all duration-200 ${
+                      <div className={`w-[240px] rounded-2xl p-5 flex flex-col justify-between gap-4 relative transition-all duration-200 ${
                         isCompleted 
-                          ? 'border-emerald-500/50 bg-emerald-500/[0.02] shadow-lg shadow-emerald-500/[0.02]' 
-                          : 'border-slate-800 hover:border-slate-700 shadow-inner'
-                      }`}>
+                          ? '' 
+                          : ''
+                      }`}
+                        style={{
+                          backgroundColor: isCompleted ? 'var(--accent-10)' : 'var(--bg-card)',
+                          border: isCompleted ? '1px solid var(--accent)' : '1px solid var(--border-default)',
+                        }}
+                      >
                         
                         {/* Top bar with label and checkmark */}
                         <div className="flex justify-between items-center">
                           <div
                             className="text-[12px] font-bold uppercase tracking-wider px-2 py-0.5 rounded border"
                             style={{ 
-                              backgroundColor: isCompleted ? 'rgba(16, 185, 129, 0.1)' : `${m.color}15`, 
-                              color: isCompleted ? '#34d399' : m.color, 
-                              borderColor: isCompleted ? 'rgba(16, 185, 129, 0.25)' : `${m.color}25` 
+                              backgroundColor: isCompleted ? 'var(--accent-10)' : `${m.color}15`, 
+                              color: isCompleted ? 'var(--accent)' : m.color, 
+                              borderColor: isCompleted ? 'var(--accent-ring)' : `${m.color}25` 
                             }}
                           >
                             {m.label}
@@ -786,10 +799,10 @@ export default function CareerPage() {
 
                           <button
                             onClick={() => toggleMilestoneComplete(idx)}
-                            className={`p-1 rounded-lg border transition-all ${
+                            className={`p-1 rounded-lg border transition-all icon-btn ${
                               isCompleted 
-                                ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400' 
-                                : 'bg-slate-950 border-slate-800 text-slate-500 hover:text-slate-300'
+                                ? 'btn-soft' 
+                                : 'btn-secondary'
                             }`}
                             title={isCompleted ? 'Mark as incomplete' : 'Mark as complete'}
                           >
@@ -801,16 +814,18 @@ export default function CareerPage() {
                         <div className="flex items-start gap-2.5">
                           <span className="text-xl mt-0.5 shrink-0 select-none">{isCompleted ? '✅' : m.icon}</span>
                           <div className={`text-xs font-bold leading-relaxed line-clamp-3 select-text ${
-                            isCompleted ? 'text-slate-400 line-through decoration-emerald-500/40' : 'text-slate-200'
-                          }`}>
+                            isCompleted ? 'line-through' : ''
+                          }`}
+                            style={{ color: isCompleted ? 'var(--text-secondary)' : 'var(--text-primary)', textDecorationColor: 'var(--accent)' }}
+                          >
                             {m.title}
                           </div>
                         </div>
 
                         {/* Expandable Resource checkpoint info */}
-                        <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between text-[12px] font-semibold text-slate-500 uppercase">
+                        <div className="pt-2 flex items-center justify-between text-[12px] font-semibold uppercase" style={{ borderTop: '1px solid var(--border-subtle)', color: 'var(--text-tertiary)' }}>
                           <span>Timeline Stage</span>
-                          <span className={isCompleted ? 'text-emerald-400' : 'text-slate-400'}>
+                          <span style={{ color: isCompleted ? 'var(--accent)' : 'var(--text-tertiary)' }}>
                             {isCompleted ? 'Completed' : 'Action Pending'}
                           </span>
                         </div>
@@ -818,7 +833,7 @@ export default function CareerPage() {
                       
                       {idx < milestones.length - 1 && (
                         <div className="flex flex-col items-center justify-center shrink-0 mx-2">
-                          <ArrowRight size={16} className={isCompleted ? 'text-emerald-500/50' : 'text-slate-800'} />
+                          <ArrowRight size={16} style={{ color: isCompleted ? 'var(--accent)' : 'var(--border-default)' }} />
                         </div>
                       )}
                     </div>

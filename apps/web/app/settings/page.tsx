@@ -13,6 +13,7 @@ import {
   KeyRound, Settings,
 } from 'lucide-react';
 import { useAuth, useRequireRegistered } from '@/hooks/useAuth';
+import { purgeCurrentUserSession, USER_STORAGE_KEY, getCurrentUserId, scopedKey } from '@/lib/userSession';
 
 type Toast = { message: string; type: 'success' | 'error' } | null;
 
@@ -33,7 +34,7 @@ export default function SettingsPage() {
   const [toast, setToast] = useState<Toast>(null);
   const [subNotifs, setSubNotifs] = useState<Record<string, boolean>>(() => {
     if (typeof window !== 'undefined') {
-      const stored = localStorage.getItem('vidyguide_subnotifs');
+      const stored = localStorage.getItem(scopedKey('vidyguide_subnotifs', getCurrentUserId()));
       if (stored) { try { return { resume: true, interview: true, career: true, marketing: false, ...JSON.parse(stored) }; } catch {} }
     }
     return { resume: true, interview: true, career: true, marketing: false };
@@ -41,7 +42,7 @@ export default function SettingsPage() {
   const wasSaving = useRef(false);
 
   useEffect(() => {
-    localStorage.setItem('vidyguide_subnotifs', JSON.stringify(subNotifs));
+    localStorage.setItem(scopedKey('vidyguide_subnotifs', getCurrentUserId()), JSON.stringify(subNotifs));
   }, [subNotifs]);
 
   useEffect(() => {
@@ -180,7 +181,8 @@ export default function SettingsPage() {
     try {
       const res = await fetchWithAuth('/users/account', { method: 'DELETE' });
       if (res.ok) {
-        localStorage.clear();
+        purgeCurrentUserSession();
+        localStorage.removeItem(USER_STORAGE_KEY);
         router.push('/auth');
       }
     } catch { setPasswordMsg(t('settings.pwNetwork')); }
@@ -212,11 +214,11 @@ export default function SettingsPage() {
       if (res.ok) {
         const data = await res.json();
         setProfilePicture(data.profilePicture);
-        const userStr = localStorage.getItem('user');
+        const userStr = localStorage.getItem(USER_STORAGE_KEY);
         if (userStr) {
           const u = JSON.parse(userStr);
           u.profilePicture = data.profilePicture;
-          localStorage.setItem('user', JSON.stringify(u));
+          localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(u));
         }
         setToast({ message: t('settings.savedToast'), type: 'success' });
       }
@@ -227,11 +229,11 @@ export default function SettingsPage() {
     try {
       await fetchWithAuth('/users/profile/picture', { method: 'DELETE' });
       setProfilePicture('');
-      const userStr = localStorage.getItem('user');
+      const userStr = localStorage.getItem(USER_STORAGE_KEY);
       if (userStr) {
         const u = JSON.parse(userStr);
         u.profilePicture = '';
-        localStorage.setItem('user', JSON.stringify(u));
+        localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(u));
       }
     } catch {}
   };
@@ -413,10 +415,10 @@ export default function SettingsPage() {
                     key={theme.id}
                     onClick={() => update('theme', theme.id)}
                     aria-pressed={isActive}
-                    className="flex flex-col items-center gap-2 p-4 rounded-xl border transition-all hover:-translate-y-0.5"
+                    className="flex flex-col items-center gap-2 p-4 rounded-xl border transition-all hover:-translate-y-0.5 hover:border-[var(--border-strong)]"
                     style={{
                       borderColor: isActive ? 'var(--accent)' : 'var(--border-default)',
-                      backgroundColor: isActive ? 'var(--accent-10)' : 'var(--bg-input)',
+                      backgroundColor: isActive ? 'var(--accent-10)' : 'var(--bg-card)',
                       boxShadow: isActive ? '0 0 0 1px var(--accent-ring)' : 'none',
                     }}
                   >
@@ -438,7 +440,7 @@ export default function SettingsPage() {
                   <button
                     key={c.value}
                     onClick={() => update('accentColor', c.value)}
-                    className={`w-9 h-9 rounded-full flex items-center justify-center transition-all ${c.class}`}
+                    className={`w-9 h-9 rounded-full flex items-center justify-center transition-all hover:scale-110 active:scale-95 ${c.class}`}
                     style={{
                       boxShadow: isActive ? '0 0 0 3px var(--accent-ring)' : 'none',
                       transform: isActive ? 'scale(1.12)' : 'scale(1)',
@@ -523,7 +525,7 @@ export default function SettingsPage() {
               <button
                 onClick={async () => {
                   await fetchWithAuth('/auth/logout', { method: 'POST' }).catch(() => {});
-                  localStorage.clear();
+                  purgeCurrentUserSession();
                   router.push('/auth');
                 }}
                 className="btn btn-secondary w-full sm:w-fit justify-start px-3 py-2.5 text-xs"
@@ -614,7 +616,7 @@ export default function SettingsPage() {
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
             placeholder={t('settings.searchPlaceholder')}
-            className="input-field pl-9"
+            className="input-field input-field-icon-sm"
             aria-label={t('settings.searchPlaceholder')}
           />
         </div>
@@ -628,7 +630,7 @@ export default function SettingsPage() {
             <button
               key={tab.id}
               onClick={() => { setActiveTab(tab.id); setSearchQuery(''); }}
-              className="relative flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium whitespace-nowrap transition-colors touch-manipulation"
+              className="relative flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium whitespace-nowrap tab-btn touch-manipulation"
               aria-pressed={isActive}
               style={{
                 backgroundColor: isActive ? 'var(--accent-10)' : 'transparent',
@@ -648,7 +650,7 @@ export default function SettingsPage() {
               <div key={group.tab} className="space-y-4">
                 <button
                   onClick={() => { setActiveTab(group.tab); setSearchQuery(''); }}
-                  className="text-[10px] font-bold uppercase tracking-widest flex items-center gap-1.5"
+                  className="text-[10px] font-bold uppercase tracking-widest flex items-center gap-1.5 rounded-lg px-2 py-1 -mx-2 row-hover"
                   style={{ color: 'var(--accent)' }}
                 >
                   {tabs.find(t => t.id === group.tab)?.label}

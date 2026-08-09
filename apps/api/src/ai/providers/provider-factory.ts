@@ -7,6 +7,7 @@ import { ProviderHealth } from './provider-health';
 
 const MAX_RETRIES_PER_PROVIDER = 2;
 const RETRY_DELAYS_MS = [1000, 2000];
+const DEFAULT_CALL_TIMEOUT_MS = 60_000;
 
 export class AllProvidersFailedError extends Error {
   constructor() {
@@ -55,29 +56,63 @@ export class ProviderFactory {
 
   private codeFromStatus(status: number): string {
     if (status === 429) return 'RATE_LIMITED';
-    if (status === 400) return 'CONFIG_ERROR';
+    if (status === 408) return 'TIMEOUT';
+    if (status === 413) return 'REQUEST_TOO_LARGE';
+    if (status === 400 || status === 403 || status === 422) return 'CONFIG_ERROR';
     if (status === 401) return 'INVALID_KEY';
     if (status === 404) return 'MODEL_NOT_FOUND';
-    if (status >= 500) return 'SERVER_ERROR';
+    if (status === 529 || status >= 500) return 'SERVER_ERROR';
     return 'UNKNOWN';
   }
 
   private codeFromError(err: Error): string {
     const match = err.message.match(/\b(\d{3})\b/);
     if (match) return this.codeFromStatus(parseInt(match[1], 10));
-    if (err.message.includes('timed out') || err.message.includes('timeout') || err.message.includes('ETIMEDOUT')) return 'TIMEOUT';
-    if (err.message.includes('network') || err.message.includes('ENOTFOUND') || err.message.includes('ECONNREFUSED') || err.message.includes('fetch failed')) return 'NETWORK';
-    if (err.message.includes('Invalid API key') || err.message.includes('unauthorized') || err.message.includes('API_KEY_INVALID')) return 'INVALID_KEY';
+    if (err instanceof SyntaxError) return 'MALFORMED_RESPONSE';
+    if (
+      err.message.includes('timed out') ||
+      err.message.includes('timeout') ||
+      err.message.includes('ETIMEDOUT') ||
+      err.message.includes('AbortError') ||
+      err.message.includes('aborted') ||
+      err.message.includes('operation was aborted')
+    ) return 'TIMEOUT';
+    if (err.message.includes('network') || err.message.includes('ENOTFOUND') || err.message.includes('ECONNREFUSED') || err.message.includes('fetch failed') || err.message.includes('ECONNRESET')) return 'NETWORK';
+    if (err.message.includes('too large') || err.message.includes('token limit') || err.message.includes('TPM') || err.message.includes('tpm exceeded') || err.message.includes('RATE_LIMIT')) return 'REQUEST_TOO_LARGE';
+    if (err.message.includes('Invalid API key') || err.message.includes('unauthorized') || err.message.includes('API_KEY_INVALID') || err.message.includes('API key not valid')) return 'INVALID_KEY';
     if (err.message.includes('not found') || err.message.includes('Model not found') || err.message.includes('model not found')) return 'MODEL_NOT_FOUND';
+    if (err.message.includes('OVERLOADED') || err.message.includes('INTERNAL')) return 'SERVER_ERROR';
     return 'UNKNOWN';
+  }
+
+  private async callWithTimeout<T>(
+    provider: AiProvider,
+    methodName: keyof AiProvider,
+    args: any[],
+  ): Promise<T> {
+    const timeoutMs = Number(process.env.AI_PROVIDER_CALL_TIMEOUT_MS || DEFAULT_CALL_TIMEOUT_MS);
+    let timer: NodeJS.Timeout | undefined;
+    const timeoutPromise = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => {
+        const err = new Error(`${provider.name} call exceeded ${timeoutMs}ms`);
+        (err as any).code = 'TIMEOUT';
+        reject(err);
+      }, timeoutMs);
+    });
+    try {
+      return await Promise.race([(provider[methodName] as any)(...args), timeoutPromise]);
+    } finally {
+      clearTimeout(timer);
+    }
   }
 
   private async tryProvider<T>(
     provider: AiProvider,
     methodName: keyof AiProvider,
     args: any[],
+    skipHealthCheck = false,
   ): Promise<T> {
-    if (!this.health.isHealthy(provider.name)) {
+    if (!skipHealthCheck && !this.health.isHealthy(provider.name)) {
       const reason = this.health.getCooldownReason(provider.name);
       const err = new Error(reason ? `${provider.name} on cooldown: ${reason}` : `${provider.name} unhealthy`);
       (err as any).code = 'HEALTH_CHECK';
@@ -86,14 +121,14 @@ export class ProviderFactory {
 
     const start = Date.now();
     try {
-      const result = await (provider[methodName] as any)(...args);
+      const result = await this.callWithTimeout<T>(provider, methodName, args);
       const latency = Date.now() - start;
       this.health.recordSuccess(provider.name, latency);
       this.logCall(provider.name, provider.config.model, latency, 'ok');
       return result;
     } catch (err: any) {
       const latency = Date.now() - start;
-      const code = this.codeFromError(err);
+      const code = err?.code || this.codeFromError(err);
       this.health.recordFailure(provider.name, code, err.message, latency);
       this.logCall(provider.name, provider.config.model, latency, code.toLowerCase(), err.message);
       (err as any).code = code;
@@ -109,10 +144,10 @@ export class ProviderFactory {
     let lastErr: any;
     for (let attempt = 1; attempt <= MAX_RETRIES_PER_PROVIDER; attempt++) {
       try {
-        return await this.tryProvider<T>(provider, methodName, args);
+        return await this.tryProvider<T>(provider, methodName, args, attempt > 1);
       } catch (err: any) {
         lastErr = err;
-        const terminal = ['RATE_LIMITED', 'CONFIG_ERROR', 'INVALID_KEY', 'MODEL_NOT_FOUND', 'HEALTH_CHECK'];
+        const terminal = ['RATE_LIMITED', 'CONFIG_ERROR', 'INVALID_KEY', 'MODEL_NOT_FOUND', 'HEALTH_CHECK', 'REQUEST_TOO_LARGE', 'MALFORMED_RESPONSE'];
         if (terminal.includes(err.code)) break;
         if (attempt < MAX_RETRIES_PER_PROVIDER) {
           const delay = RETRY_DELAYS_MS[attempt - 1];

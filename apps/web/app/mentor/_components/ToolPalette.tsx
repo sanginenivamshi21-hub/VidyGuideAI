@@ -104,7 +104,7 @@ export default function ToolPalette({ onResult, isOpen, onClose, onOpen }: ToolP
                 <span className="text-xs font-bold" style={{ color: 'var(--text-primary)' }}>{t('mentor.tools')}</span>
                 <button
                   onClick={onClose}
-                  className="p-1.5 rounded-lg transition-colors touch-manipulation"
+                  className="p-1.5 rounded-lg transition-colors touch-manipulation icon-btn"
                   style={{ color: 'var(--text-tertiary)' }}
                   aria-label={t('mentor.close')}
                 >
@@ -119,7 +119,8 @@ export default function ToolPalette({ onResult, isOpen, onClose, onOpen }: ToolP
                       key={tool.id}
                       onClick={() => handleToolSelect(tool.id)}
                       whileTap={{ scale: 0.96 }}
-                      className="flex flex-col items-start gap-2 p-3 rounded-xl border text-left transition-colors touch-manipulation"
+                      whileHover={{ y: -2 }}
+                      className="flex flex-col items-start gap-2 p-3 rounded-xl border text-left transition-colors touch-manipulation card-hover"
                       style={{ backgroundColor: tool.tint, borderColor: 'var(--accent-20)' }}
                     >
                       <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ backgroundColor: 'var(--accent-20)' }}>
@@ -148,7 +149,7 @@ export default function ToolPalette({ onResult, isOpen, onClose, onOpen }: ToolP
             transition={{ duration: 0.15 }}
             className="fixed inset-0 z-50 flex items-end sm:items-center justify-center"
           >
-            <div className="absolute inset-0 bg-black/60" onClick={handleToolClose} />
+            <div className="absolute inset-0" style={{ backgroundColor: 'var(--overlay)' }} onClick={handleToolClose} />
             <motion.div
               initial={{ y: '100%', opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
@@ -162,7 +163,7 @@ export default function ToolPalette({ onResult, isOpen, onClose, onOpen }: ToolP
                 </span>
                 <button
                   onClick={handleToolClose}
-                  className="p-1.5 rounded-lg transition-colors touch-manipulation"
+                  className="p-1.5 rounded-lg transition-colors touch-manipulation icon-btn"
                   style={{ color: 'var(--text-tertiary)' }}
                   aria-label={t('mentor.close')}
                 >

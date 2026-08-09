@@ -117,7 +117,7 @@ export default function CareerRoadmapPage() {
           <div className="overflow-x-auto pb-4 flex gap-4 pr-4 mt-6">
             {milestones.map((m, idx) => (
               <div key={idx} className="flex items-center shrink-0">
-                <div className="w-[200px] surface-card rounded-xl p-4 flex flex-col gap-3 relative card-hover">
+                <div className="w-[200px] surface-card rounded-xl p-4 flex flex-col gap-3 relative">
                   <div
                     className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded w-fit"
                     style={{ backgroundColor: `${m.color}15`, color: m.color, border: `1px solid ${m.color}25` }}

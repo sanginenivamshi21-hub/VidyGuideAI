@@ -95,8 +95,8 @@ export default function ConversationDrawer({
             animate={{ x: 0 }}
             exit={{ x: '-100%' }}
             transition={{ type: 'spring', damping: 25, stiffness: 250 }}
-            className="fixed left-0 top-0 bottom-0 w-72 z-50 flex flex-col"
-            style={{ backgroundColor: 'var(--bg-primary)', borderRight: '1px solid var(--border-default)' }}
+            className="fixed left-0 top-0 bottom-0 w-72 z-50 flex flex-col backdrop-blur-xl"
+            style={{ backgroundColor: 'var(--bg-panel)', borderRight: '1px solid var(--border-default)' }}
           >
             <div className="flex items-center justify-between px-4 py-3.5 shrink-0" style={{ borderBottom: '1px solid var(--border-default)' }}>
               <div className="flex items-center gap-2.5">
@@ -106,7 +106,7 @@ export default function ConversationDrawer({
               <div className="flex items-center gap-1">
                 <button
                   onClick={() => { onNewChat(); onClose(); }}
-                  className="p-2 rounded-lg transition-colors touch-manipulation"
+                  className="p-2 rounded-lg transition-colors touch-manipulation icon-btn"
                   style={{ color: 'var(--text-secondary)' }}
                   aria-label="New chat"
                 >
@@ -114,7 +114,7 @@ export default function ConversationDrawer({
                 </button>
                 <button
                   onClick={onClose}
-                  className="p-2 rounded-lg transition-colors touch-manipulation"
+                  className="p-2 rounded-lg transition-colors touch-manipulation icon-btn"
                   style={{ color: 'var(--text-secondary)' }}
                   aria-label="Close drawer"
                 >
@@ -218,7 +218,7 @@ function ConvItem({
 }) {
   return (
     <div
-      className="flex items-center gap-1 px-2.5 py-2 rounded-xl group text-xs mb-0.5 transition-colors"
+      className="flex items-center gap-1 px-2.5 py-2 rounded-xl group text-xs mb-0.5 row-hover"
       style={{ backgroundColor: isActive ? 'var(--accent-10)' : 'transparent' }}
     >
       {editing ? (
@@ -229,7 +229,7 @@ function ConvItem({
           onKeyDown={(e) => { if (e.key === 'Enter') onSaveEdit(); if (e.key === 'Escape') onCancelEdit(); }}
           autoFocus
           className="flex-1 text-xs rounded-lg px-2 py-1 outline-none border"
-          style={{ backgroundColor: 'var(--bg-tertiary)', color: 'var(--text-primary)', borderColor: 'var(--border-default)' }}
+          style={{ backgroundColor: 'var(--bg-input)', color: 'var(--text-primary)', borderColor: 'var(--border-default)' }}
         />
       ) : (
         <div className="flex-1 min-w-0">
@@ -243,15 +243,16 @@ function ConvItem({
         <>
           <button
             onClick={onPin}
-            className="p-1 opacity-0 group-hover:opacity-100 transition-opacity"
+            className="p-1 rounded-md icon-btn opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus:opacity-100"
             style={{ color: conv.pinned ? 'var(--accent)' : 'var(--text-muted)' }}
+            aria-label={conv.pinned ? 'Unpin conversation' : 'Pin conversation'}
           >
             <Pin size={11} />
           </button>
-          <button onClick={onStartEdit} className="p-1 opacity-0 group-hover:opacity-100 transition-opacity" style={{ color: 'var(--text-muted)' }}>
+          <button onClick={onStartEdit} className="p-1 rounded-md icon-btn opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus:opacity-100" style={{ color: 'var(--text-muted)' }} aria-label="Rename conversation">
             <Pencil size={11} />
           </button>
-          <button onClick={onDelete} className="p-1 opacity-0 group-hover:opacity-100 transition-opacity" style={{ color: 'var(--text-muted)' }}>
+          <button onClick={onDelete} className="p-1 rounded-md icon-btn opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus:opacity-100" style={{ color: 'var(--text-muted)' }} aria-label="Delete conversation">
             <Trash2 size={11} />
           </button>
         </>

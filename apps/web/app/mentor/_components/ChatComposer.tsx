@@ -92,16 +92,16 @@ function ChatComposer({
 
   return (
     <div
-      className="shrink-0 z-20"
+      className="shrink-0 z-20 backdrop-blur-xl"
       style={{
         borderTop: '1px solid var(--border-default)',
-        backgroundColor: 'var(--bg-primary)',
+        backgroundColor: 'var(--bg-panel)',
         paddingBottom: keyboardPadding > 0 ? `${keyboardPadding}px` : 'env(safe-area-inset-bottom, 0px)',
       }}
     >
       {fileError && (
-        <div className="px-4 py-2" style={{ backgroundColor: 'rgba(239,68,68,0.1)' }}>
-          <p className="text-xs" style={{ color: '#ef4444' }}>{fileError}</p>
+        <div className="px-4 py-2" style={{ backgroundColor: 'var(--error-bg)' }}>
+          <p className="text-xs" style={{ color: 'var(--error)' }}>{fileError}</p>
         </div>
       )}
 
@@ -121,13 +121,13 @@ function ChatComposer({
 
       <div className="px-3 sm:px-4 py-3 max-w-3xl mx-auto">
         <div
-          className="flex items-end gap-2 rounded-2xl px-3 py-2 transition-colors border"
-          style={{ backgroundColor: 'var(--bg-tertiary)', borderColor: 'var(--border-default)' }}
+          className="flex items-end gap-2 rounded-2xl px-3 py-2 transition-colors border focus-within:ring-2"
+          style={{ backgroundColor: 'var(--bg-input)', borderColor: 'var(--border-default)', ['--tw-ring-color' as string]: 'var(--accent-ring)' }}
         >
           <button
             type="button"
             onClick={onVoiceInput}
-            className="p-2 rounded-xl shrink-0 transition-colors touch-manipulation"
+            className="p-2 rounded-xl shrink-0 transition-colors touch-manipulation icon-btn"
             style={{ color: 'var(--text-tertiary)' }}
             aria-label="Voice input"
           >
@@ -135,7 +135,7 @@ function ChatComposer({
           </button>
 
           {/* Camera capture (mobile) */}
-          <label className="p-2 rounded-xl shrink-0 cursor-pointer transition-colors touch-manipulation sm:hidden" style={{ color: 'var(--text-tertiary)' }}>
+          <label className="p-2 rounded-xl shrink-0 cursor-pointer transition-colors touch-manipulation sm:hidden icon-btn" style={{ color: 'var(--text-tertiary)' }}>
             <Camera size={19} />
             <input
               type="file"
@@ -147,7 +147,7 @@ function ChatComposer({
           </label>
 
           {/* Gallery picker (mobile) */}
-          <label className="p-2 rounded-xl shrink-0 cursor-pointer transition-colors touch-manipulation sm:hidden" style={{ color: 'var(--text-tertiary)' }}>
+          <label className="p-2 rounded-xl shrink-0 cursor-pointer transition-colors touch-manipulation sm:hidden icon-btn" style={{ color: 'var(--text-tertiary)' }}>
             <Images size={19} />
             <input
               type="file"
@@ -158,7 +158,7 @@ function ChatComposer({
             />
           </label>
 
-          <label className="p-2 rounded-xl shrink-0 cursor-pointer transition-colors touch-manipulation" style={{ color: 'var(--text-tertiary)' }}>
+          <label className="p-2 rounded-xl shrink-0 cursor-pointer transition-colors touch-manipulation icon-btn" style={{ color: 'var(--text-tertiary)' }}>
             <Paperclip size={19} />
             <input
               type="file"
@@ -174,7 +174,7 @@ function ChatComposer({
             <button
               type="button"
               onClick={onToolPaletteToggle}
-              className="p-2 rounded-xl shrink-0 transition-colors touch-manipulation"
+              className="p-2 rounded-xl shrink-0 transition-colors touch-manipulation icon-btn"
               style={{ color: toolPaletteOpen ? 'var(--accent)' : 'var(--text-tertiary)', backgroundColor: toolPaletteOpen ? 'var(--accent-10)' : 'transparent' }}
               aria-label="Open tools"
             >
@@ -200,8 +200,8 @@ function ChatComposer({
             disabled={!isStreaming && !hasContent}
             className="p-2 rounded-xl shrink-0 disabled:opacity-30 disabled:cursor-not-allowed touch-manipulation"
             style={{
-              backgroundColor: isStreaming ? 'rgba(239,68,68,0.15)' : hasContent ? 'var(--accent)' : 'var(--bg-tertiary)',
-              color: isStreaming ? '#ef4444' : hasContent ? 'white' : 'var(--text-muted)',
+              backgroundColor: isStreaming ? 'var(--error-bg)' : hasContent ? 'var(--accent)' : 'var(--bg-tertiary)',
+              color: isStreaming ? 'var(--error)' : hasContent ? 'var(--on-accent)' : 'var(--text-muted)',
             }}
             whileTap={{ scale: 0.85 }}
             transition={{ type: 'spring', stiffness: 400, damping: 17 }}

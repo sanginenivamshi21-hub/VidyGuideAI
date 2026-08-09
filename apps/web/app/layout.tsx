@@ -8,7 +8,7 @@ import { AuthProvider } from '../hooks/useAuth';
 import { LanguageProvider } from '../lib/i18n';
 import { MotionConfig } from 'framer-motion';
 import MobileShell from '../components/mobile/MobileShell';
-import SoftAurora from '../components/SoftAuroraWrapper';
+import BackgroundGradient from '../components/ui/background-gradient-snippet';
 
 const inter = Inter({ subsets: ['latin'] });
 
@@ -45,6 +45,7 @@ export default function RootLayout({
         />
       </head>
       <body className={`${inter.className} min-h-full`}>
+        <BackgroundGradient />
         <ThemeInit />
         <MotionConfig reducedMotion="user">
           <AuthProvider>
@@ -52,7 +53,6 @@ export default function RootLayout({
               <div className="hidden lg:flex h-screen overflow-hidden">
                 <Sidebar />
                 <main className="flex-1 h-screen overflow-y-auto relative flex flex-col safe-area-bottom">
-                  <SoftAurora speed={0.4} scale={1.2} brightness={0.8} />
                   <div className="flex-1 p-4 sm:p-6 lg:p-8 z-10 max-w-7xl mx-auto w-full">
                     <PageTransition>{children}</PageTransition>
                   </div>

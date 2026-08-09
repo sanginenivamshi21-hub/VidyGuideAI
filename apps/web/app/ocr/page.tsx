@@ -8,6 +8,7 @@ import { fetchWithAuth } from '@/lib/api';
 import { ROUTES } from '@/lib/routes';
 import { useI18n } from '@/lib/i18n';
 import { useAnimationsEnabled } from '@/hooks/useAnimations';
+import { getCurrentUserId, scopedKey } from '@/lib/userSession';
 
 export default function OcrScannerPage() {
   const router = useRouter();
@@ -63,7 +64,7 @@ export default function OcrScannerPage() {
   };
 
   const handleSendToFeedback = () => {
-    localStorage.setItem('temp_ocr_text', extractedText);
+    localStorage.setItem(scopedKey('temp_ocr_text', getCurrentUserId()), extractedText);
     router.push(ROUTES.RESUME_REVIEW);
   };
 
@@ -103,7 +104,7 @@ export default function OcrScannerPage() {
             onDragLeave={() => setDragging(false)}
             onDrop={handleDrop}
             onClick={() => inputRef.current?.click()}
-            className="border-2 border-dashed rounded-xl p-8 sm:p-10 flex flex-col items-center justify-center gap-3 cursor-pointer transition-colors relative"
+            className="border-2 border-dashed rounded-xl p-8 sm:p-10 flex flex-col items-center justify-center gap-3 cursor-pointer transition-colors relative hover:border-[var(--border-strong)]"
             style={{ backgroundColor: dragging ? 'var(--accent-10)' : 'var(--bg-input)', borderColor: dragging ? 'var(--accent)' : 'var(--border-default)' }}
             role="button"
             tabIndex={0}

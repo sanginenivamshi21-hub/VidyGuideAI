@@ -14,6 +14,7 @@ export interface ProviderHealthEntry {
   consecutiveFailures: number;
   disabled: boolean;
   disabledReason: string | null;
+  disabledAt: number | null;
 }
 
 export const COOLDOWN_DURATIONS: Record<string, number> = {
@@ -21,10 +22,25 @@ export const COOLDOWN_DURATIONS: Record<string, number> = {
   SERVER_ERROR: 2 * 60 * 1000,
   TIMEOUT: 2 * 60 * 1000,
   NETWORK: 1 * 60 * 1000,
+  REQUEST_TOO_LARGE: 60 * 1000,
+  MALFORMED_RESPONSE: 30 * 1000,
+  UNKNOWN: 10 * 1000,
   CONFIG_ERROR: 0,
   MODEL_NOT_FOUND: 0,
   INVALID_KEY: 0,
 };
+
+const DEFAULT_DISABLED_RECOVERY_MS = 30 * 60 * 1000;
+export const DISABLED_RECOVERY_MS = DEFAULT_DISABLED_RECOVERY_MS;
+
+function getDisabledRecoveryMs(): number {
+  const override = process.env.AI_PROVIDER_DISABLED_RECOVERY_MS;
+  if (override) {
+    const parsed = Number(override);
+    if (Number.isFinite(parsed) && parsed > 0) return parsed;
+  }
+  return DEFAULT_DISABLED_RECOVERY_MS;
+}
 
 @Injectable()
 export class ProviderHealth {
@@ -47,6 +63,7 @@ export class ProviderHealth {
         consecutiveFailures: 0,
         disabled: false,
         disabledReason: null,
+        disabledAt: null,
       });
     }
   }
@@ -61,6 +78,9 @@ export class ProviderHealth {
     entry.consecutiveFailures = 0;
     entry.cooldownUntil = null;
     entry.cooldownReason = null;
+    entry.disabled = false;
+    entry.disabledReason = null;
+    entry.disabledAt = null;
   }
 
   recordFailure(name: string, errorCode: string, errorMessage: string, latencyMs?: number): void {
@@ -83,6 +103,12 @@ export class ProviderHealth {
       this.enterCooldown(name, 'TIMEOUT');
     } else if (errorCode === 'NETWORK') {
       this.enterCooldown(name, 'NETWORK');
+    } else if (errorCode === 'REQUEST_TOO_LARGE') {
+      this.enterCooldown(name, 'REQUEST_TOO_LARGE');
+    } else if (errorCode === 'MALFORMED_RESPONSE') {
+      this.enterCooldown(name, 'MALFORMED_RESPONSE');
+    } else if (errorCode === 'UNKNOWN') {
+      this.enterCooldown(name, 'UNKNOWN');
     } else if (errorCode === 'INVALID_KEY') {
       this.disable(name, `Invalid API key: ${errorMessage}`);
     } else if (errorCode === 'MODEL_NOT_FOUND') {
@@ -104,13 +130,23 @@ export class ProviderHealth {
     const entry = this.getEntry(name);
     entry.disabled = true;
     entry.disabledReason = reason;
-    this.logger.warn(`[${name}] DISABLED: ${reason}`);
+    entry.disabledAt = Date.now();
+    this.logger.warn(`[${name}] DISABLED: ${reason} (auto-recovery in ${Math.round(getDisabledRecoveryMs() / 60000)}min)`);
   }
 
   isHealthy(name: string): boolean {
     const entry = this.state.get(name);
     if (!entry) return false;
-    if (entry.disabled) return false;
+    if (entry.disabled) {
+      if (entry.disabledAt && Date.now() - entry.disabledAt >= getDisabledRecoveryMs()) {
+        entry.disabled = false;
+        entry.disabledReason = null;
+        entry.disabledAt = null;
+        this.logger.log(`[${name}] disabled recovery window elapsed, available again`);
+      } else {
+        return false;
+      }
+    }
     if (entry.cooldownUntil && Date.now() < entry.cooldownUntil) return false;
     if (entry.cooldownUntil && Date.now() >= entry.cooldownUntil) {
       entry.cooldownUntil = null;
@@ -134,7 +170,12 @@ export class ProviderHealth {
   getStatus(name: string): string {
     const entry = this.state.get(name);
     if (!entry) return 'unregistered';
-    if (entry.disabled) return `disabled: ${entry.disabledReason}`;
+    if (entry.disabled) {
+      const remaining = entry.disabledAt
+        ? Math.round(Math.max(0, getDisabledRecoveryMs() - (Date.now() - entry.disabledAt)) / 1000)
+        : getDisabledRecoveryMs() / 1000;
+      return `disabled: ${entry.disabledReason} (retry in ${remaining}s)`;
+    }
     if (entry.cooldownUntil && Date.now() < entry.cooldownUntil) {
       const remaining = Math.round((entry.cooldownUntil - Date.now()) / 1000);
       return `cooldown ${remaining}s (${entry.cooldownReason})`;

@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { api, fetchWithAuth } from '@/lib/api';
+import { USER_STORAGE_KEY } from '@/lib/userSession';
 import {
   Sparkles, RefreshCw, Upload, AlertCircle, CheckCircle2,
   XCircle, TrendingUp, FileText, Lightbulb, Sword,
@@ -94,7 +95,7 @@ export default function ResumeReviewPage() {
       setAnalysis(merged as any);
       setScanMessage('');
 
-      const userStr = localStorage.getItem('user');
+      const userStr = localStorage.getItem(USER_STORAGE_KEY);
       if (userStr) {
         try {
           const parsedUser = JSON.parse(userStr);
@@ -180,11 +181,11 @@ export default function ResumeReviewPage() {
           <Target size={28} />
         </div>
         <div className="flex flex-col">
-          <h1 className="text-3xl font-extrabold text-white tracking-tight flex items-center gap-2">
+          <h1 className="text-3xl font-extrabold text-[var(--text-primary)] tracking-tight flex items-center gap-2">
             Resume Review{' '}
             <span className="text-xs bg-indigo-500/20 text-indigo-400 border border-indigo-500/30 rounded-full px-2 py-0.5 font-bold uppercase tracking-wider">All-in-One</span>
           </h1>
-          <p className="text-slate-400 text-xs">
+          <p className="text-xs text-[var(--text-muted)]">
             ATS scoring, keyword analysis, grammar check, formatting review, AI feedback, role matching, and enhanced resume.
           </p>
         </div>
@@ -193,7 +194,7 @@ export default function ResumeReviewPage() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
         <div className="md:col-span-2 flex flex-col gap-6 bg-slate-900/40 border border-slate-800 rounded-3xl p-6 backdrop-blur-md">
           <div className="flex flex-col gap-2">
-            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Upload Resume</label>
+            <label className="label">Upload Resume</label>
             <div className="border-2 border-dashed border-slate-800 hover:border-slate-700 bg-slate-950/50 rounded-2xl p-8 flex flex-col items-center justify-center gap-4 relative transition-all group">
               <input type="file" accept=".pdf,.jpg,.jpeg,.png,.txt,.webp"
                 onChange={handleFileUpload} disabled={scanning || loading}
@@ -202,7 +203,7 @@ export default function ResumeReviewPage() {
                 {scanning ? <RefreshCw className="animate-spin" size={24} /> : <Upload size={24} />}
               </div>
               <div className="text-center">
-                <p className="text-sm font-bold text-white">{file ? file.name : 'Click to select or drag resume file'}</p>
+                <p className="text-sm font-bold text-[var(--text-primary)]">{file ? file.name : 'Click to select or drag resume file'}</p>
                 <p className="text-[11px] text-slate-500 mt-1">OCR extracts text, then AI returns structured ATS analysis + detailed feedback.</p>
               </div>
             </div>
@@ -216,15 +217,15 @@ export default function ResumeReviewPage() {
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Resume Text</label>
+            <label className="label">Resume Text</label>
             <textarea value={resumeText} onChange={(e) => setResumeText(e.target.value)}
               placeholder="Paste the plain text of your resume here..." rows={8}
-              className="w-full bg-slate-950/80 border border-slate-800 hover:border-slate-700 focus:border-indigo-500 text-white rounded-xl p-4 outline-none text-xs font-mono leading-relaxed transition-all resize-none" />
+              className="w-full input-field font-mono leading-relaxed resize-none" />
           </div>
         </div>
 
         <div className="flex flex-col gap-4">
-          <h3 className="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-1.5">
+          <h3 className="text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider flex items-center gap-1.5">
             <Shield size={14} className="text-indigo-400" /> Review Includes
           </h3>
           <div className="p-5 bg-slate-900/60 border border-slate-800 rounded-2xl flex flex-col gap-4">
@@ -249,7 +250,7 @@ export default function ResumeReviewPage() {
       </div>
 
       {error && (
-        <div className="p-4 bg-red-950/20 border border-red-500/30 text-red-400 text-xs rounded-xl flex items-center justify-center gap-2 max-w-xl mx-auto w-full">
+        <div className="p-4 alert-error text-xs rounded-xl flex items-center justify-center gap-2 max-w-xl mx-auto w-full">
           <AlertCircle size={16} className="shrink-0" />
           <span>{error}</span>
         </div>
@@ -257,9 +258,9 @@ export default function ResumeReviewPage() {
 
       <div className="flex flex-col md:flex-row items-center gap-6 border-t border-slate-800 pt-6">
         <div className="flex items-center gap-3">
-          <label className="text-xs font-bold text-slate-400 uppercase tracking-wider whitespace-nowrap">🌐 Language:</label>
+          <label className="text-xs font-bold text-[var(--text-secondary)] uppercase tracking-wider whitespace-nowrap">🌐 Language:</label>
           <select value={language} onChange={(e) => setLanguage(e.target.value)}
-            className="bg-slate-950 border border-slate-800 hover:border-slate-700 focus:border-indigo-500 text-white rounded-lg px-4 py-2 outline-none text-xs transition-all font-semibold cursor-pointer">
+            className="select-field input-field-sm font-semibold cursor-pointer">
             {Object.keys(SUPPORTED_LANGUAGES).map((langName) => (
               <option key={langName} value={langName}>{langName}</option>
             ))}
@@ -271,7 +272,7 @@ export default function ResumeReviewPage() {
             : <><Sparkles size={16} /> Analyze & Review</>}
         </button>
         {analysis && (
-          <button onClick={handleClear} className="px-4 py-3.5 bg-slate-950 border border-slate-800 hover:border-slate-800 text-slate-400 hover:text-white rounded-xl text-xs font-bold transition-all">Clear</button>
+          <button onClick={handleClear} className="px-4 py-3.5 btn-secondary rounded-xl text-xs font-bold">Clear</button>
         )}
       </div>
 
@@ -388,17 +389,17 @@ export default function ResumeReviewPage() {
             <div className="flex flex-col gap-4">
               <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                 <div>
-                  <h3 className="text-md font-bold text-white flex items-center gap-2">
+                  <h3 className="text-md font-bold text-[var(--text-primary)] flex items-center gap-2">
                     <Sparkles size={16} className="text-indigo-400 animate-pulse" /> ATS-Optimized Resume
                   </h3>
                   <p className="text-[10px] text-slate-500 mt-0.5">Copy or export as PDF.</p>
                 </div>
                 <div className="flex items-center gap-2">
-                  <button onClick={handleCopyEnhanced} className="flex items-center justify-center gap-1.5 px-4 py-2 bg-slate-950 border border-slate-800 hover:border-slate-800 text-slate-300 hover:text-white rounded-xl text-xs font-bold transition-all">
+                  <button onClick={handleCopyEnhanced} className="flex items-center justify-center gap-1.5 px-4 py-2 btn-secondary rounded-xl text-xs font-bold">
                     {copied ? <><Check size={14} className="text-emerald-400" /> Copied</> : <><Copy size={14} /> Copy</>}
                   </button>
                   <button onClick={handleDownloadPdf} disabled={downloadingPdf}
-                    className="flex items-center justify-center gap-1.5 px-4 py-2 bg-indigo-500 hover:bg-indigo-600 active:scale-[0.98] disabled:opacity-40 text-white rounded-xl text-xs font-bold transition-all">
+                    className="btn-primary flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold">
                     {downloadingPdf ? <><RefreshCw className="animate-spin" size={14} /> Compiling...</>
                       : <><DownloadCloud size={14} /> PDF</>}
                   </button>
@@ -413,7 +414,7 @@ export default function ResumeReviewPage() {
           {activeTab === 'feedback' && (
             <div className="flex flex-col gap-6">
               <div className="bg-slate-900/40 border border-slate-800 rounded-3xl p-6 flex flex-col gap-4">
-                <h3 className="text-md font-bold text-white flex items-center gap-2">
+                <h3 className="text-md font-bold text-[var(--text-primary)] flex items-center gap-2">
                   <MessageSquare size={16} className="text-pink-400" /> AI Coach Detailed Feedback
                 </h3>
                 <p className="text-xs text-slate-500">Language: {language}</p>

@@ -1,11 +1,6 @@
-import {
-    Controller,
-    Post,
-    Body,
-    Res,
-} from '@nestjs/common';
+import { Controller, Post, Body, Res, Req } from '@nestjs/common';
 import { AiService } from '../ai/ai.service';
-import type { Response } from 'express';
+import type { Response, Request } from 'express';
 
 @Controller('mentor')
 export class MentorController {
@@ -17,12 +12,20 @@ export class MentorController {
         const replyLang = body.reply_language || 'en';
         const temperature = body.temperature ?? 0.7;
 
-        const responseText = await this.aiService.askMentor(question, replyLang, temperature);
+        const responseText = await this.aiService.askMentor(
+            question,
+            replyLang,
+            temperature,
+        );
         return { response: responseText };
     }
 
     @Post('stream')
-    async askMentorStream(@Body() body: any, @Res() res: Response) {
+    async askMentorStream(
+        @Body() body: any,
+        @Req() req: Request,
+        @Res() res: Response,
+    ) {
         const question = body.question || '';
         const replyLang = body.reply_language || 'en';
         const temperature = body.temperature ?? 0.7;
@@ -32,6 +35,18 @@ export class MentorController {
         res.setHeader('Content-Type', 'text/event-stream');
         res.setHeader('Cache-Control', 'no-cache');
         res.setHeader('Connection', 'keep-alive');
+        res.setHeader('X-Accel-Buffering', 'no');
+
+        const heartbeat = setInterval(() => {
+            res.write(': ping\n\n');
+        }, 15_000);
+
+        let clientGone = false;
+        let reader: ReadableStreamDefaultReader<any> | null = null;
+        req.on('close', () => {
+            clientGone = true;
+            reader?.cancel().catch(() => {});
+        });
 
         try {
             const historyMessages = (messages || []).map((m: any) => ({
@@ -47,21 +62,30 @@ export class MentorController {
                 maxTokens,
             );
 
-            const reader = stream.getReader();
+            reader = stream.getReader();
             const decoder = new TextDecoder();
 
             while (true) {
+                if (clientGone) break;
                 const { done, value } = await reader.read();
                 if (done) break;
                 const text = decoder.decode(value);
                 res.write(`data: ${JSON.stringify({ content: text })}\n\n`);
             }
-            res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
-            res.end();
+            if (!clientGone) {
+                res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
+                res.end();
+            }
         } catch (err) {
-            const message = 'AI service temporarily unavailable. Please try again shortly.';
-            res.write(`data: ${JSON.stringify({ error: message })}\n\n`);
-            res.end();
+            if (!clientGone) {
+                const message =
+                    'AI service temporarily unavailable. Please try again shortly.';
+                res.write(`data: ${JSON.stringify({ error: message })}\n\n`);
+                res.end();
+            }
+        } finally {
+            clearInterval(heartbeat);
+            reader?.cancel().catch(() => {});
         }
     }
 
@@ -75,7 +99,12 @@ export class MentorController {
         const temperature = body.temperature ?? 0.8;
 
         const questions = await this.aiService.generateInterviewQuestions(
-            role, company, experienceLevel, skills, difficulty, temperature,
+            role,
+            company,
+            experienceLevel,
+            skills,
+            difficulty,
+            temperature,
         );
 
         return { questions };
@@ -86,7 +115,10 @@ export class MentorController {
         const items = body.items || [];
         const temperature = body.temperature ?? 0.6;
 
-        const feedback = await this.aiService.generateInterviewFeedback(items, temperature);
+        const feedback = await this.aiService.generateInterviewFeedback(
+            items,
+            temperature,
+        );
         return { feedback };
     }
 }
