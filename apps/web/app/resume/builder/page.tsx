@@ -37,6 +37,14 @@ const EXPERIENCE_LEVELS = ['Fresher', 'Junior (1-2 years)', 'Mid-Level (3-5 year
 const INDUSTRIES = ['Technology', 'Finance', 'Healthcare', 'Education', 'Consulting', 'E-commerce', 'Manufacturing', 'Media', 'Telecom', 'Government', 'Other'];
 const COUNTRIES = ['India', 'United States', 'United Kingdom', 'Canada', 'Australia', 'Germany', 'Singapore', 'UAE', 'Other'];
 const COLOR_THEMES_LIST = ['emerald', 'blue', 'purple', 'rose', 'amber', 'slate'];
+const THEME_SWATCH_COLORS: Record<string, string> = {
+  emerald: '#059669',
+  blue: '#2563eb',
+  purple: '#7c3aed',
+  rose: '#e11d48',
+  amber: '#d97706',
+  slate: '#334155',
+};
 const FONTS = [
   { value: 'sans', label: 'System Sans' },
   { value: 'serif', label: 'Serif' },
@@ -218,6 +226,7 @@ export default function ResumeBuilderPage() {
   const [roleSuggestions, setRoleSuggestions] = useState<string[]>([]);
   const [roleInvalid, setRoleInvalid] = useState(false);
   const [showQualityCheck, setShowQualityCheck] = useState(false);
+  const [showDesign, setShowDesign] = useState(false);
   const [qualityChecks, setQualityChecks] = useState<{ pass: boolean; label: string }[]>([]);
   const autoSaveTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const currentRoleKey = data.target.role?.toLowerCase().trim() || '';
@@ -395,32 +404,32 @@ export default function ResumeBuilderPage() {
   const progress = Math.round((completedFields / totalFields) * 100);
 
   return (
-    <div className="flex flex-col min-h-screen bg-slate-950">
+    <div className="flex flex-col min-h-screen">
       {/* Top bar */}
-      <div className="sticky top-0 z-30 bg-slate-950/80 backdrop-blur-md border-b border-slate-800 px-4 lg:px-8">
+      <div className="sticky top-0 z-30 bg-slate-900/70 backdrop-blur-xl border-b border-slate-800/60 px-4 lg:px-8">
         <div className="flex items-center justify-between h-14 max-w-7xl mx-auto">
           <div className="flex items-center gap-3">
-            <button onClick={() => router.push(ROUTES.RESUME)} className="p-1.5 bg-slate-900 border border-slate-800 rounded-lg text-slate-400 hover:text-white transition-all">
+            <button onClick={() => router.push(ROUTES.RESUME)} className="p-1.5 rounded-lg icon-btn" style={{ color: 'var(--text-tertiary)' }}>
               <ArrowLeft size={16} />
             </button>
-            <h1 className="text-lg font-bold text-white hidden sm:block">Resume Builder</h1>
+            <h1 className="text-lg font-bold hidden sm:block" style={{ color: 'var(--text-primary)' }}>Resume Builder</h1>
           </div>
           <div className="flex items-center gap-2 sm:gap-3">
             <div className="hidden sm:flex items-center gap-2">
-              <div className="w-24 h-1.5 bg-slate-800 rounded-full overflow-hidden">
-                <div className="h-full bg-emerald-500 rounded-full transition-all duration-500" style={{ width: `${progress}%` }} />
+              <div className="w-24 h-1.5 rounded-full overflow-hidden" style={{ backgroundColor: 'var(--bg-tertiary)' }}>
+                <div className="h-full rounded-full transition-all duration-500" style={{ width: `${progress}%`, backgroundColor: 'var(--accent)' }} />
               </div>
-              <span className="text-[10px] text-slate-400 font-semibold">{progress}%</span>
+              <span className="text-[10px] font-semibold" style={{ color: 'var(--text-secondary)' }}>{progress}%</span>
             </div>
-            {saved && <span className="text-[10px] text-emerald-400 flex items-center gap-1"><Save size={10} /> Saved</span>}
-            <div className="flex items-center gap-1 border-l border-slate-800 pl-2">
-              <button onClick={() => setZoom(z => Math.max(0.4, z - 0.1))} className="p-1 text-slate-500 hover:text-white"><ZoomOut size={14} /></button>
-              <span className="text-[10px] text-slate-400 w-8 text-center">{Math.round(zoom * 100)}%</span>
-              <button onClick={() => setZoom(z => Math.min(1.2, z + 0.1))} className="p-1 text-slate-500 hover:text-white"><ZoomIn size={14} /></button>
+            {saved && <span className="text-[10px] flex items-center gap-1" style={{ color: 'var(--accent)' }}><Save size={10} /> Saved</span>}
+            <div className="flex items-center gap-1 border-l pl-2" style={{ borderColor: 'var(--border-default)' }}>
+              <button onClick={() => setZoom(z => Math.max(0.4, z - 0.1))} className="p-1 rounded icon-btn" style={{ color: 'var(--text-tertiary)' }} aria-label="Zoom out"><ZoomOut size={14} /></button>
+              <span className="text-[10px] w-8 text-center" style={{ color: 'var(--text-secondary)' }}>{Math.round(zoom * 100)}%</span>
+              <button onClick={() => setZoom(z => Math.min(1.2, z + 0.1))} className="p-1 rounded icon-btn" style={{ color: 'var(--text-tertiary)' }} aria-label="Zoom in"><ZoomIn size={14} /></button>
             </div>
             <button
               onClick={() => setShowPreview(!showPreview)}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-900 border border-slate-800 text-slate-300 text-xs font-bold rounded-lg hover:border-slate-700 transition-all"
+              className="flex items-center gap-1.5 px-3 py-1.5 btn-secondary text-xs font-bold rounded-lg"
             >
               {showPreview ? <EyeOff size={14} /> : <Eye size={14} />}
               <span className="hidden sm:inline">{showPreview ? 'Hide' : 'Preview'}</span>
@@ -430,7 +439,7 @@ export default function ResumeBuilderPage() {
       </div>
 
       {/* Stepper */}
-      <div className="sticky top-14 z-20 bg-slate-950/60 backdrop-blur-md border-b border-slate-800/50 overflow-x-auto">
+      <div className="sticky top-14 z-20 bg-slate-900/60 backdrop-blur-xl border-b border-slate-800/40 overflow-x-auto">
         <div className="flex max-w-7xl mx-auto px-4 lg:px-8">
           {STEPS.map(s => (
             <button
@@ -438,17 +447,23 @@ export default function ResumeBuilderPage() {
               onClick={() => setStep(s.id)}
               className={`flex items-center gap-1.5 px-3 py-2.5 text-xs font-bold border-b-2 transition-all whitespace-nowrap ${
                 step === s.id
-                  ? 'border-emerald-500 text-emerald-400'
+                  ? 'border-transparent'
                   : step > s.id
-                  ? 'border-transparent text-emerald-500/60 hover:text-slate-300'
-                  : 'border-transparent text-slate-600 hover:text-slate-400'
+                  ? 'border-transparent'
+                  : 'border-transparent'
               }`}
+              style={{
+                color: step === s.id ? 'var(--accent)' : step > s.id ? 'color-mix(in srgb, var(--accent) 65%, var(--text-secondary))' : 'var(--text-tertiary)',
+                borderBottomColor: step === s.id ? 'var(--accent)' : 'transparent',
+              }}
             >
-              <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-bold ${
-                step === s.id ? 'bg-emerald-500 text-white' :
-                step > s.id ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' :
-                'bg-slate-800 text-slate-500'
-              }`}>
+              <span className="w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-bold"
+                style={{
+                  backgroundColor: step === s.id ? 'var(--accent)' : step > s.id ? 'var(--accent-10)' : 'var(--bg-tertiary)',
+                  color: step === s.id ? 'var(--on-accent)' : step > s.id ? 'var(--accent)' : 'var(--text-tertiary)',
+                  border: step > s.id ? '1px solid var(--accent-ring)' : 'none',
+                }}
+              >
                 {step > s.id ? <Check size={10} /> : s.id + 1}
               </span>
               <span className="hidden sm:inline">{s.label}</span>
@@ -463,7 +478,7 @@ export default function ResumeBuilderPage() {
         <div className={`grid gap-6 ${showPreview ? 'lg:grid-cols-2' : 'lg:grid-cols-1'}`}>
           {/* Form */}
           <div className="order-2 lg:order-1">
-            <div className="bg-slate-900/40 border border-slate-800 rounded-2xl p-4 sm:p-6 backdrop-blur-md shadow-xl min-h-[400px]">
+            <div className="builder-form bg-slate-900/30 border border-slate-800/60 rounded-2xl p-4 sm:p-6 backdrop-blur-lg shadow-lg min-h-[400px]">
               {step === 0 && <TargetStep data={data} updateData={updateData} validateRole={validateRole} validatingRole={validatingRole} roleSuggestions={roleSuggestions} roleInvalid={roleInvalid} setRoleSuggestions={setRoleSuggestions} setRoleInvalid={setRoleInvalid} roleConfig={currentRoleConfig} />}
               {step === 1 && <PersonalStep data={data} updateData={updateData} />}
               {step === 2 && <EducationStep data={data} updateData={updateData} />}
@@ -483,7 +498,7 @@ export default function ResumeBuilderPage() {
               <button
                 onClick={() => setStep(s => Math.max(0, s - 1))}
                 disabled={step === 0}
-                className="flex items-center gap-2 px-4 py-2.5 bg-slate-900 border border-slate-800 text-slate-300 text-sm font-bold rounded-xl disabled:opacity-30 disabled:pointer-events-none hover:border-slate-700 transition-all"
+                className="btn btn-secondary px-4 py-2.5 text-sm font-bold rounded-xl"
               >
                 <ArrowLeft size={16} /> Back
               </button>
@@ -491,7 +506,7 @@ export default function ResumeBuilderPage() {
                 {step < 11 && (
                   <button
                     onClick={() => setStep(s => Math.min(11, s + 1))}
-                    className="flex items-center gap-2 px-5 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-bold rounded-xl shadow-lg shadow-emerald-500/20 transition-all"
+                    className="btn btn-primary px-5 py-2.5 text-sm font-bold rounded-xl"
                   >
                     Next <ArrowRight size={16} />
                   </button>
@@ -505,31 +520,81 @@ export default function ResumeBuilderPage() {
             <div className="order-1 lg:order-2 lg:sticky lg:top-36 lg:self-start">
               <div className="bg-slate-900/40 border border-slate-800 rounded-2xl overflow-hidden backdrop-blur-md">
                 <div className="px-4 py-2.5 border-b border-slate-800 flex items-center justify-between gap-2">
-                  <span className="text-xs font-bold text-white flex items-center gap-2">
-                    <Eye size={14} className="text-emerald-400" />
+                  <span className="text-xs font-bold flex items-center gap-2" style={{ color: 'var(--text-primary)' }}>
+                    <Eye size={14} style={{ color: 'var(--accent)' }} />
                     Live Preview
                   </span>
-                  <div className="flex items-center gap-2">
-                    <select
-                      value={data.template}
-                      onChange={(e) => updateData({ template: e.target.value as ResumeTemplate })}
-                      className="bg-slate-950 border border-slate-800 text-white text-[10px] rounded-lg px-2 py-1 outline-none"
-                    >
-                      <option value="professional">Professional</option>
-                      <option value="modern">Modern</option>
-                      <option value="minimal">Minimal</option>
-                      <option value="google">Google</option>
-                      <option value="microsoft">Microsoft</option>
-                    </select>
-                    <select
-                      value={data.colorTheme}
-                      onChange={(e) => updateData({ colorTheme: e.target.value })}
-                      className="bg-slate-950 border border-slate-800 text-white text-[10px] rounded-lg px-2 py-1 outline-none"
-                    >
-                      {COLOR_THEMES_LIST.map(c => <option key={c} value={c}>{c.charAt(0).toUpperCase() + c.slice(1)}</option>)}
-                    </select>
-                  </div>
+                  <button
+                    onClick={() => setShowDesign(!showDesign)}
+                    className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[10px] font-bold transition-colors ${showDesign ? 'btn-soft' : 'btn-secondary'}`}
+                    aria-expanded={showDesign}
+                  >
+                    <Palette size={12} />
+                    Design
+                  </button>
                 </div>
+                {showDesign && (
+                  <div className="px-4 py-3 border-b" style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)' }}>
+                    <div className="flex flex-col gap-3">
+                      <div className="flex flex-col gap-1.5">
+                        <span className="label">Template</span>
+                        <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-thin">
+                          {(['professional', 'modern', 'minimal', 'google', 'microsoft'] as const).map((t) => {
+                            const isSel = data.template === t;
+                            return (
+                              <button
+                                key={t}
+                                onClick={() => updateData({ template: t as ResumeTemplate })}
+                                className="shrink-0 flex flex-col items-center gap-1 rounded-lg p-1.5 border transition-all"
+                                style={{
+                                  borderColor: isSel ? 'var(--accent)' : 'var(--border-default)',
+                                  backgroundColor: isSel ? 'var(--accent-10)' : 'transparent',
+                                  boxShadow: isSel ? '0 0 0 1px var(--accent)' : 'none',
+                                }}
+                                aria-pressed={isSel}
+                              >
+                                <span className="w-12 h-14 rounded-md p-1 flex flex-col gap-0.5 overflow-hidden" style={{ backgroundColor: 'var(--bg-tertiary)' }}>
+                                  <span className="h-1 rounded-full" style={{ width: t === 'minimal' ? '70%' : '100%', backgroundColor: isSel ? 'var(--accent)' : 'var(--text-tertiary)' }} />
+                                  <span className="h-0.5 rounded-full w-full" style={{ backgroundColor: t === 'google' || t === 'microsoft' ? 'var(--accent)' : 'var(--text-muted)' }} />
+                                  <span className="h-0.5 rounded-full w-4/5" style={{ backgroundColor: 'var(--text-muted)' }} />
+                                  <span className="h-0.5 rounded-full w-3/5" style={{ backgroundColor: 'var(--text-muted)' }} />
+                                  <span className="h-0.5 rounded-full w-4/5 mt-auto" style={{ backgroundColor: 'var(--text-muted)' }} />
+                                </span>
+                                <span className="text-[9px] font-semibold capitalize" style={{ color: isSel ? 'var(--accent)' : 'var(--text-secondary)' }}>
+                                  {t}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                      <div className="flex flex-col gap-1.5">
+                        <span className="label">Color theme</span>
+                        <div className="flex gap-2 flex-wrap">
+                          {COLOR_THEMES_LIST.map((c) => {
+                            const isSel = data.colorTheme === c;
+                            return (
+                              <button
+                                key={c}
+                                onClick={() => updateData({ colorTheme: c })}
+                                className="w-7 h-7 rounded-full transition-all hover:scale-110 active:scale-90"
+                                style={{
+                                  backgroundColor: THEME_SWATCH_COLORS[c],
+                                  border: isSel ? '2px solid var(--bg-primary)' : '1px solid var(--border-default)',
+                                  boxShadow: isSel ? `0 0 0 2px ${THEME_SWATCH_COLORS[c]}` : 'none',
+                                }}
+                                aria-label={`${c} color theme`}
+                                aria-pressed={isSel}
+                              >
+                                {isSel && <Check size={13} className="mx-auto" style={{ color: '#ffffff' }} />}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
                 <div className="p-4 max-h-[calc(100vh-15rem)] overflow-y-auto" style={{ scrollbarWidth: 'thin' }}>
                   <ResumePreview data={data} zoom={zoom} />
                 </div>
@@ -541,21 +606,24 @@ export default function ResumeBuilderPage() {
 
       {/* Quality check modal */}
       {showQualityCheck && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={() => setShowQualityCheck(false)}>
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 max-w-md w-full mx-4" onClick={e => e.stopPropagation()}>
-            <h3 className="text-lg font-bold text-white mb-4">Resume Quality Check</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-sm" style={{ backgroundColor: 'var(--overlay)' }} onClick={() => setShowQualityCheck(false)}>
+          <div className="surface-modal rounded-2xl p-6 max-w-md w-full mx-4" onClick={e => e.stopPropagation()}>
+            <h3 className="text-lg font-bold mb-4" style={{ color: 'var(--text-primary)' }}>Resume Quality Check</h3>
             <div className="flex flex-col gap-2 mb-5">
               {qualityChecks.map((c, i) => (
-                <div key={i} className={`flex items-center gap-2.5 p-2.5 rounded-lg text-xs ${
-                  c.pass ? 'bg-emerald-500/10 text-emerald-300' : 'bg-amber-500/10 text-amber-300'
-                }`}>
-                  {c.pass ? <Check size={14} className="text-emerald-400 shrink-0" /> : <span className="w-3.5 h-3.5 rounded-full border-2 border-amber-400 shrink-0" />}
+                <div key={i} className="flex items-center gap-2.5 p-2.5 rounded-lg text-xs"
+                  style={{
+                    backgroundColor: c.pass ? 'var(--accent-10)' : 'var(--warning-bg)',
+                    color: c.pass ? 'var(--accent)' : 'var(--warning)',
+                  }}
+                >
+                  {c.pass ? <Check size={14} className="shrink-0" /> : <span className="w-3.5 h-3.5 rounded-full border-2 shrink-0" style={{ borderColor: 'var(--warning)' }} />}
                   {c.label}
                 </div>
               ))}
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-xs text-slate-400">{qualityChecks.filter(c => c.pass).length}/{qualityChecks.length} passed</span>
+              <span className="text-xs" style={{ color: 'var(--text-secondary)' }}>{qualityChecks.filter(c => c.pass).length}/{qualityChecks.length} passed</span>
               <button
                 onClick={() => {
                   if (qualityChecks.filter(c => c.pass).length >= 6) {
@@ -565,7 +633,7 @@ export default function ResumeBuilderPage() {
                     setShowQualityCheck(false);
                   }
                 }}
-                className="px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold rounded-lg transition-all"
+                className="btn btn-primary px-4 py-2 text-xs font-bold rounded-lg"
               >
                 {qualityChecks.filter(c => c.pass).length >= 6 ? 'Proceed to Generate' : 'Go Back'}
               </button>
@@ -735,14 +803,14 @@ function EducationStep({ data, updateData }: any) {
           <div className="p-2 bg-violet-500/10 border border-violet-500/20 rounded-xl text-violet-400"><Type size={20} /></div>
           <h2 className="text-xl font-bold text-white">Education</h2>
         </div>
-        <button onClick={add} className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-bold rounded-lg hover:bg-emerald-500/20 transition-all"><Plus size={14} /> Add</button>
+        <button onClick={add} className="flex items-center gap-1.5 px-3 py-1.5 btn-soft text-xs font-bold rounded-lg"><Plus size={14} /> Add</button>
       </div>
       {data.education.length === 0 && <p className="text-sm text-slate-500 italic py-8 text-center">No education entries. Click "Add" to begin.</p>}
       {data.education.map((item: any, idx: number) => (
         <div key={item.id} className="p-4 bg-slate-950/50 border border-slate-800 rounded-xl flex flex-col gap-3">
           <div className="flex items-center justify-between">
             <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Entry {idx + 1}</span>
-            <button onClick={() => remove(item.id)} className="p-1 text-slate-500 hover:text-red-400 transition-all"><X size={16} /></button>
+            <button onClick={() => remove(item.id)} className="p-1 text-slate-500 hover:text-red-400 transition-colors icon-btn"><X size={16} /></button>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <input value={item.degree} onChange={e => update(item.id, 'degree', e.target.value)} placeholder="Degree (e.g. B.Tech CSE)" className="bg-slate-950 border border-slate-800 hover:border-slate-700 focus:border-emerald-500 text-white rounded-xl p-3 outline-none text-sm" />
@@ -772,14 +840,14 @@ function ExperienceStep({ data, updateData, roleConfig }: any) {
           <div className="p-2 bg-orange-500/10 border border-orange-500/20 rounded-xl text-orange-400"><RefreshCw size={20} /></div>
           <h2 className="text-xl font-bold text-white">Experience</h2>
         </div>
-        <button onClick={add} className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-bold rounded-lg hover:bg-emerald-500/20 transition-all"><Plus size={14} /> Add</button>
+        <button onClick={add} className="flex items-center gap-1.5 px-3 py-1.5 btn-soft text-xs font-bold rounded-lg"><Plus size={14} /> Add</button>
       </div>
       {data.experience.length === 0 && <p className="text-sm text-slate-500 italic py-8 text-center">No experience yet (that's OK for freshers).</p>}
       {data.experience.map((item: any, idx: number) => (
         <div key={item.id} className="p-4 bg-slate-950/50 border border-slate-800 rounded-xl flex flex-col gap-3">
           <div className="flex items-center justify-between">
             <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Entry {idx + 1}</span>
-            <button onClick={() => remove(item.id)} className="p-1 text-slate-500 hover:text-red-400"><X size={16} /></button>
+            <button onClick={() => remove(item.id)} className="p-1 text-slate-500 hover:text-red-400 transition-colors icon-btn"><X size={16} /></button>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <input value={item.company} onChange={e => update(item.id, 'company', e.target.value)} placeholder="Company" className="bg-slate-950 border border-slate-800 hover:border-slate-700 focus:border-emerald-500 text-white rounded-xl p-3 outline-none text-sm" />
@@ -817,14 +885,14 @@ function ProjectsStep({ data, updateData, roleConfig }: any) {
           <div className="p-2 bg-cyan-500/10 border border-cyan-500/20 rounded-xl text-cyan-400"><Sparkles size={20} /></div>
           <h2 className="text-xl font-bold text-white">Projects</h2>
         </div>
-        <button onClick={add} className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-bold rounded-lg hover:bg-emerald-500/20 transition-all"><Plus size={14} /> Add</button>
+        <button onClick={add} className="flex items-center gap-1.5 px-3 py-1.5 btn-soft text-xs font-bold rounded-lg"><Plus size={14} /> Add</button>
       </div>
       {data.projects.length === 0 && <p className="text-sm text-slate-500 italic py-8 text-center">Add projects to showcase your practical experience.</p>}
       {data.projects.map((item: any, idx: number) => (
         <div key={item.id} className="p-4 bg-slate-950/50 border border-slate-800 rounded-xl flex flex-col gap-3">
           <div className="flex items-center justify-between">
             <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Project {idx + 1}</span>
-            <button onClick={() => remove(item.id)} className="p-1 text-slate-500 hover:text-red-400"><X size={16} /></button>
+            <button onClick={() => remove(item.id)} className="p-1 text-slate-500 hover:text-red-400 transition-colors icon-btn"><X size={16} /></button>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <input value={item.title} onChange={e => update(item.id, 'title', e.target.value)} placeholder={roleConfig?.projectTypeHint || 'Project title'} className="bg-slate-950 border border-slate-800 hover:border-slate-700 focus:border-emerald-500 text-white rounded-xl p-3 outline-none text-sm" />
@@ -934,14 +1002,14 @@ function CertificationsStep({ data, updateData }: any) {
           <div className="p-2 bg-amber-500/10 border border-amber-500/20 rounded-xl text-amber-400"><Check size={20} /></div>
           <h2 className="text-xl font-bold text-white">Certifications</h2>
         </div>
-        <button onClick={add} className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-bold rounded-lg hover:bg-emerald-500/20 transition-all"><Plus size={14} /> Add</button>
+        <button onClick={add} className="flex items-center gap-1.5 px-3 py-1.5 btn-soft text-xs font-bold rounded-lg"><Plus size={14} /> Add</button>
       </div>
       {data.certifications.length === 0 && <p className="text-sm text-slate-500 italic py-8 text-center">No certifications added yet.</p>}
       {data.certifications.map((item: any, idx: number) => (
         <div key={item.id} className="p-4 bg-slate-950/50 border border-slate-800 rounded-xl flex flex-col gap-3">
           <div className="flex items-center justify-between">
             <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Cert {idx + 1}</span>
-            <button onClick={() => remove(item.id)} className="p-1 text-slate-500 hover:text-red-400"><X size={16} /></button>
+            <button onClick={() => remove(item.id)} className="p-1 text-slate-500 hover:text-red-400 transition-colors icon-btn"><X size={16} /></button>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <input value={item.name} onChange={e => update(item.id, 'name', e.target.value)} placeholder="Certification name" className="bg-slate-950 border border-slate-800 hover:border-slate-700 focus:border-emerald-500 text-white rounded-xl p-3 outline-none text-sm" />
@@ -967,14 +1035,14 @@ function AchievementsStep({ data, updateData }: any) {
           <div className="p-2 bg-rose-500/10 border border-rose-500/20 rounded-xl text-rose-400"><Sparkles size={20} /></div>
           <h2 className="text-xl font-bold text-white">Achievements</h2>
         </div>
-        <button onClick={add} className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-bold rounded-lg hover:bg-emerald-500/20 transition-all"><Plus size={14} /> Add</button>
+        <button onClick={add} className="flex items-center gap-1.5 px-3 py-1.5 btn-soft text-xs font-bold rounded-lg"><Plus size={14} /> Add</button>
       </div>
       {data.achievements.length === 0 && <p className="text-sm text-slate-500 italic py-8 text-center">Hackathons, competitions, awards, rankings...</p>}
       {data.achievements.map((item: any, idx: number) => (
         <div key={item.id} className="p-4 bg-slate-950/50 border border-slate-800 rounded-xl flex flex-col gap-3">
           <div className="flex items-center justify-between">
             <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Award {idx + 1}</span>
-            <button onClick={() => remove(item.id)} className="p-1 text-slate-500 hover:text-red-400"><X size={16} /></button>
+            <button onClick={() => remove(item.id)} className="p-1 text-slate-500 hover:text-red-400 transition-colors icon-btn"><X size={16} /></button>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <input value={item.title} onChange={e => update(item.id, 'title', e.target.value)} placeholder="Achievement / Award" className="bg-slate-950 border border-slate-800 hover:border-slate-700 focus:border-emerald-500 text-white rounded-xl p-3 outline-none text-sm" />
@@ -999,7 +1067,7 @@ function LanguagesStep({ data, updateData }: any) {
           <div className="p-2 bg-teal-500/10 border border-teal-500/20 rounded-xl text-teal-400"><Type size={20} /></div>
           <h2 className="text-xl font-bold text-white">Languages & Interests</h2>
         </div>
-        <button onClick={add} className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-bold rounded-lg hover:bg-emerald-500/20 transition-all"><Plus size={14} /> Add Language</button>
+        <button onClick={add} className="flex items-center gap-1.5 px-3 py-1.5 btn-soft text-xs font-bold rounded-lg"><Plus size={14} /> Add Language</button>
       </div>
       <div className="flex flex-wrap gap-2">
         {data.languages.map((item: any) => (
@@ -1040,14 +1108,14 @@ function VolunteerStep({ data, updateData }: any) {
           <div className="p-2 bg-purple-500/10 border border-purple-500/20 rounded-xl text-purple-400"><Sparkles size={20} /></div>
           <h2 className="text-xl font-bold text-white">Volunteer Experience</h2>
         </div>
-        <button onClick={add} className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-bold rounded-lg hover:bg-emerald-500/20 transition-all"><Plus size={14} /> Add</button>
+        <button onClick={add} className="flex items-center gap-1.5 px-3 py-1.5 btn-soft text-xs font-bold rounded-lg"><Plus size={14} /> Add</button>
       </div>
       {data.volunteer.length === 0 && <p className="text-sm text-slate-500 italic py-8 text-center">Add volunteer or community service experience.</p>}
       {data.volunteer.map((item: any, idx: number) => (
         <div key={item.id} className="p-4 bg-slate-950/50 border border-slate-800 rounded-xl flex flex-col gap-3">
           <div className="flex items-center justify-between">
             <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Entry {idx + 1}</span>
-            <button onClick={() => remove(item.id)} className="p-1 text-slate-500 hover:text-red-400"><X size={16} /></button>
+            <button onClick={() => remove(item.id)} className="p-1 text-slate-500 hover:text-red-400 transition-colors icon-btn"><X size={16} /></button>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <input value={item.organization} onChange={e => update(item.id, 'organization', e.target.value)} placeholder="Organization" className="bg-slate-950 border border-slate-800 hover:border-slate-700 focus:border-emerald-500 text-white rounded-xl p-3 outline-none text-sm" />
@@ -1080,14 +1148,14 @@ function PublicationsStep({ data, updateData }: any) {
           <div className="p-2 bg-sky-500/10 border border-sky-500/20 rounded-xl text-sky-400"><Sparkles size={20} /></div>
           <h2 className="text-xl font-bold text-white">Publications</h2>
         </div>
-        <button onClick={add} className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-bold rounded-lg hover:bg-emerald-500/20 transition-all"><Plus size={14} /> Add</button>
+        <button onClick={add} className="flex items-center gap-1.5 px-3 py-1.5 btn-soft text-xs font-bold rounded-lg"><Plus size={14} /> Add</button>
       </div>
       {data.publications.length === 0 && <p className="text-sm text-slate-500 italic py-8 text-center">Add research papers, articles, blog posts, or other publications.</p>}
       {data.publications.map((item: any, idx: number) => (
         <div key={item.id} className="p-4 bg-slate-950/50 border border-slate-800 rounded-xl flex flex-col gap-3">
           <div className="flex items-center justify-between">
             <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Pub {idx + 1}</span>
-            <button onClick={() => remove(item.id)} className="p-1 text-slate-500 hover:text-red-400"><X size={16} /></button>
+            <button onClick={() => remove(item.id)} className="p-1 text-slate-500 hover:text-red-400 transition-colors icon-btn"><X size={16} /></button>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <input value={item.title} onChange={e => update(item.id, 'title', e.target.value)} placeholder="Title" className="bg-slate-950 border border-slate-800 hover:border-slate-700 focus:border-emerald-500 text-white rounded-xl p-3 outline-none text-sm" />
@@ -1136,30 +1204,31 @@ function ReviewStep({ data, generatedResume, error, handleGenerate, handleDownlo
         <button
           onClick={runQualityChecks}
           disabled={generating}
-          className="flex items-center justify-center gap-2 py-3.5 bg-emerald-500 hover:bg-emerald-600 active:scale-[0.99] disabled:opacity-40 disabled:pointer-events-none text-white font-bold text-sm rounded-xl shadow-lg shadow-emerald-500/25 transition-all"
+          className="btn btn-primary w-full py-3.5 text-sm font-bold rounded-xl"
         >
           {generating ? <><RefreshCw className="animate-spin" size={16} /> Generating...</> : <><Sparkles size={16} /> Generate Resume</>}
         </button>
       ) : (
-        <div className="flex flex-col gap-4 border-t border-slate-800 pt-6">
+        <div className="flex flex-col gap-4 border-t pt-6" style={{ borderColor: 'var(--border-default)' }}>
           <div className="flex items-center justify-between">
-            <h3 className="text-base font-bold text-white">Generated Resume</h3>
-            <button onClick={handleDownloadPdf} className="flex items-center gap-2 px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold rounded-lg transition-all">
+            <h3 className="text-base font-bold" style={{ color: 'var(--text-primary)' }}>Generated Resume</h3>
+            <button onClick={handleDownloadPdf} className="btn btn-primary px-4 py-2 text-xs font-bold rounded-lg">
               <Download size={14} /> Export PDF
             </button>
           </div>
-          <pre className="p-6 bg-slate-950 border border-slate-800 rounded-xl text-slate-300 text-xs font-mono leading-relaxed whitespace-pre-wrap overflow-x-auto max-h-96 overflow-y-auto">{generatedResume}</pre>
+          <pre className="p-6 border rounded-xl text-xs font-mono leading-relaxed whitespace-pre-wrap overflow-x-auto max-h-96 overflow-y-auto" style={{ backgroundColor: 'var(--bg-input)', borderColor: 'var(--border-default)', color: 'var(--text-secondary)' }}>{generatedResume}</pre>
         </div>
       )}
+      {error && <div className="p-3 rounded-lg font-medium text-center alert alert-error">{error}</div>}
 
       {/* Quality check modal inline (shown from parent) */}
       {showQualityCheck && (
-        <div className="p-4 bg-slate-950/80 border border-slate-800 rounded-xl">
-          <p className="text-xs text-slate-400 mb-3">Quality checks running...</p>
+        <div className="p-4 rounded-xl" style={{ backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-default)' }}>
+          <p className="text-xs mb-3" style={{ color: 'var(--text-secondary)' }}>Quality checks running...</p>
           <div className="flex flex-col gap-1.5">
             {qualityChecks.map((c: any, i: number) => (
-              <div key={i} className={`flex items-center gap-2 text-xs ${c.pass ? 'text-emerald-400' : 'text-amber-400'}`}>
-                {c.pass ? <Check size={12} /> : <span className="w-3 h-3 rounded-full border-2 border-amber-400" />}
+              <div key={i} className="flex items-center gap-2 text-xs" style={{ color: c.pass ? 'var(--accent)' : 'var(--warning)' }}>
+                {c.pass ? <Check size={12} /> : <span className="w-3 h-3 rounded-full border-2" style={{ borderColor: 'var(--warning)' }} />}
                 {c.label}
               </div>
             ))}

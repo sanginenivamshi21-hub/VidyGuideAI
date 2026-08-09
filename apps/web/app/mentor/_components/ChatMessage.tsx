@@ -109,7 +109,7 @@ const ChatMessage = memo(function ChatMessage({
           >
             <button
               onClick={handleCopy}
-              className="p-1.5 rounded-lg transition-colors touch-manipulation"
+              className="p-1.5 rounded-lg transition-colors touch-manipulation icon-btn"
               style={{ color: 'var(--text-tertiary)' }}
               title="Copy response"
             >
@@ -118,7 +118,7 @@ const ChatMessage = memo(function ChatMessage({
             {onRegenerate && (
               <button
                 onClick={onRegenerate}
-                className="p-1.5 rounded-lg transition-colors touch-manipulation"
+                className="p-1.5 rounded-lg transition-colors touch-manipulation icon-btn"
                 style={{ color: 'var(--text-tertiary)' }}
                 title="Regenerate"
               >
@@ -128,7 +128,7 @@ const ChatMessage = memo(function ChatMessage({
             {onContinue && (
               <button
                 onClick={onContinue}
-                className="p-1.5 rounded-lg transition-colors touch-manipulation"
+                className="p-1.5 rounded-lg transition-colors touch-manipulation icon-btn"
                 style={{ color: 'var(--text-tertiary)' }}
                 title="Continue"
               >
@@ -138,7 +138,7 @@ const ChatMessage = memo(function ChatMessage({
             {onSpeak && (
               <button
                 onClick={() => onSpeak(message.content)}
-                className="p-1.5 rounded-lg transition-colors touch-manipulation"
+                className="p-1.5 rounded-lg transition-colors touch-manipulation icon-btn"
                 style={{ color: 'var(--text-tertiary)' }}
                 title="Read aloud"
               >

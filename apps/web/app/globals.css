@@ -29,15 +29,18 @@
   --bg-primary: #0f172a;
   --bg-secondary: #1e293b;
   --bg-tertiary: #334155;
-  --bg-card: rgba(15, 23, 42, 0.6);
-  --bg-elevated: #1e293b;
-  --bg-input: #020617;
+  --bg-card: rgba(30, 41, 59, 0.72);
+  --bg-panel: rgba(30, 41, 59, 0.78);
+  --bg-hover: rgba(51, 65, 85, 0.55);
+  --bg-elevated: rgba(30, 41, 59, 0.92);
+  --bg-input: rgba(2, 6, 23, 0.55);
   --text-primary: #f8fafc;
   --text-secondary: #94a3b8;
   --text-tertiary: #64748b;
   --text-muted: #475569;
   --border-default: rgba(51, 65, 85, 0.5);
   --border-subtle: rgba(51, 65, 85, 0.3);
+  --border-strong: rgba(100, 116, 139, 0.6);
   --overlay: rgba(0, 0, 0, 0.5);
   --glass-bg: rgba(255, 255, 255, 0.04);
   --glass-bg-strong: rgba(255, 255, 255, 0.08);
@@ -48,15 +51,18 @@
   --bg-primary: #f6f8fb;
   --bg-secondary: #ffffff;
   --bg-tertiary: #eef2f7;
-  --bg-card: rgba(255, 255, 255, 0.85);
-  --bg-elevated: #ffffff;
+  --bg-card: rgba(255, 255, 255, 0.82);
+  --bg-panel: rgba(255, 255, 255, 0.85);
+  --bg-hover: rgba(226, 232, 240, 0.9);
+  --bg-elevated: rgba(255, 255, 255, 0.92);
   --bg-input: #ffffff;
   --text-primary: #0f172a;
   --text-secondary: #475569;
   --text-tertiary: #64748b;
-  --text-muted: #94a3b8;
+  --text-muted: #64748b;
   --border-default: rgba(203, 213, 225, 0.9);
   --border-subtle: rgba(203, 213, 225, 0.5);
+  --border-strong: rgba(148, 163, 184, 0.85);
   --overlay: rgba(15, 23, 42, 0.35);
   --glass-bg: rgba(255, 255, 255, 0.55);
   --glass-bg-strong: rgba(255, 255, 255, 0.75);
@@ -186,6 +192,57 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+/* Tailwind v4 preflight no longer gives buttons a pointer cursor — restore it
+   globally so every interactive element communicates affordance. */
+button:not(:disabled),
+[role="button"]:not(:disabled),
+select:not(:disabled),
+label[for],
+input[type="checkbox"],
+input[type="radio"],
+input[type="range"],
+summary {
+  cursor: pointer;
+}
+
+/* =========== Global background (fixed, viewport-locked) ===========
+   Replaces the old animated aurora: a single fixed layer rendered once at
+   body level so it never scrolls away with content. Theme-aware via tokens. */
+.app-background {
+  background-color: var(--bg-primary);
+}
+.app-background-glow {
+  background-image: radial-gradient(circle 560px at 50% 200px, #38bdf8, transparent);
+}
+.app-background-grid {
+  background-image:
+    linear-gradient(to right, #38bdf820 1px, transparent 0),
+    linear-gradient(to bottom, #38bdf820 1px, transparent 0);
+  background-size: 18px 18px;
+}
+.app-background-orb {
+  background-color: transparent;
+  filter: blur(120px);
+  opacity: 0;
+}
+
+:root.light .app-background {
+  background-color: #ffffff;
+}
+:root.light .app-background-glow {
+  background-image: none;
+}
+:root.light .app-background-grid {
+  background-image:
+    linear-gradient(to right, #d1d5db33 1px, transparent 0),
+    linear-gradient(to bottom, #d1d5db33 1px, transparent 0);
+  background-size: 40px 40px;
+}
+:root.light .app-background-orb {
+  background-color: #34d399;
+  opacity: 0.2;
+}
+
 ::selection {
   background-color: var(--accent-20);
   color: var(--text-primary);
@@ -218,9 +275,9 @@ body {
 .text-caption { font-size: 0.6875rem; line-height: 1.4; color: var(--text-tertiary); }
 
 /* =========== Surfaces =========== */
-.surface-card { background-color: var(--bg-card); border: 1px solid var(--border-default); border-radius: var(--radius-lg); }
-.surface-elevated { background-color: var(--bg-elevated); border: 1px solid var(--border-default); border-radius: var(--radius-lg); }
-.surface-modal { background-color: var(--bg-secondary); border: 1px solid var(--border-default); border-radius: var(--radius-xl); }
+.surface-card { background-color: var(--bg-card); border: 1px solid var(--border-default); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); }
+.surface-elevated { background-color: var(--bg-elevated); border: 1px solid var(--border-default); border-radius: var(--radius-lg); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.surface-modal { background-color: var(--bg-secondary); border: 1px solid var(--border-default); border-radius: var(--radius-xl); backdrop-filter: blur(20px) saturate(1.3); -webkit-backdrop-filter: blur(20px) saturate(1.3); }
 
 .glass {
   background-color: var(--glass-bg);
@@ -250,19 +307,44 @@ body {
 .btn:disabled { opacity: 0.45; pointer-events: none; }
 
 .btn-primary { background-color: var(--accent); color: var(--on-accent); font-weight: 700; box-shadow: var(--shadow-sm); }
-.btn-primary:hover { background-color: var(--accent-dark); }
+.btn-primary:hover { background-color: var(--accent-dark); box-shadow: var(--shadow-md); }
+.btn-primary:active:not(:disabled) { transform: scale(0.97); box-shadow: var(--shadow-sm); }
 
 .btn-secondary { background-color: var(--bg-tertiary); color: var(--text-primary); border: 1px solid var(--border-default); }
-.btn-secondary:hover { background-color: var(--border-default); }
+.btn-secondary:hover { background-color: var(--bg-hover); border-color: var(--border-strong); }
 
 .btn-ghost { background: transparent; color: var(--text-secondary); }
-.btn-ghost:hover { background-color: var(--bg-tertiary); color: var(--text-primary); }
+.btn-ghost:hover { background-color: var(--bg-hover); color: var(--text-primary); }
 
 .btn-danger { background-color: var(--error-bg); color: var(--error); border: 1px solid var(--error-border); }
 .btn-danger:hover { background-color: var(--error-border); }
 
 .btn-soft { background-color: var(--accent-10); color: var(--accent); border: 1px solid var(--accent-ring); }
-.btn-soft:hover { background-color: var(--accent-20); }
+.btn-soft:hover { background-color: var(--accent-20); box-shadow: var(--shadow-sm); }
+
+/* =========== Icon buttons (global interaction baseline) =========== */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-md);
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.1s ease, opacity 0.15s ease, box-shadow 0.15s ease;
+}
+.icon-btn:hover { background-color: var(--bg-hover); color: var(--text-primary); }
+.icon-btn:active { transform: scale(0.94); }
+
+/* =========== Interactive rows & nav items =========== */
+.row-hover { transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease; }
+.row-hover:hover { background-color: var(--bg-hover); }
+.row-hover:active { transform: scale(0.995); }
+
+.nav-item { transition: background-color 0.15s ease, color 0.15s ease, transform 0.1s ease; }
+.nav-item:hover { background-color: var(--bg-hover); color: var(--text-primary); }
+.nav-item:active { transform: scale(0.98); }
+
+.tab-btn { transition: background-color 0.15s ease, color 0.15s ease; }
+.tab-btn:hover { background-color: var(--bg-hover); color: var(--text-primary); }
+.tab-btn[aria-selected="true"]:hover { background-color: var(--accent-10); }
 
 /* =========== Forms =========== */
 .input-field {
@@ -274,12 +356,16 @@ body {
   padding: 0.625rem 0.75rem;
   font-size: 0.8125rem;
   outline: none;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
 }
-.input-field:hover { border-color: var(--text-muted); }
+.input-field:hover { border-color: var(--border-strong); }
 .input-field:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-ring); }
 .input-field::placeholder { color: var(--text-muted); }
 .input-field:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.input-field-icon { padding-left: 2.5rem; }
+.input-field-icon-sm { padding-left: 2.25rem; }
+.input-field-sm { padding: 0.5rem; font-size: 0.75rem; border-radius: var(--radius-sm); }
 
 .select-field {
   width: 100%;
@@ -298,9 +384,35 @@ body {
   background-repeat: no-repeat;
   padding-right: 1.75rem;
 }
-.select-field:hover { border-color: var(--text-muted); }
+.select-field:hover { border-color: var(--border-strong); }
 .select-field:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-ring); }
 .select-field option { background-color: var(--bg-secondary); color: var(--text-primary); }
+
+/* =========== Resume builder form — token-driven overrides ===========
+   The builder steps use legacy slate utilities; scope semantic tokens over
+   them so the form stays readable and theme-aware in both modes. */
+.builder-form input,
+.builder-form select,
+.builder-form textarea {
+  background-color: var(--bg-input);
+  border-color: var(--border-default);
+  color: var(--text-primary);
+}
+.builder-form input:hover,
+.builder-form select:hover,
+.builder-form textarea:hover {
+  border-color: var(--border-strong);
+}
+.builder-form input:focus-visible,
+.builder-form select:focus-visible,
+.builder-form textarea:focus-visible {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+.builder-form ::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
 
 .label { font-size: 0.625rem; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em; }
 .icon-box { padding: 0.5rem; border-radius: var(--radius-md); background-color: var(--bg-tertiary); display: flex; align-items: center; justify-content: center; color: var(--text-secondary); }
@@ -414,8 +526,8 @@ button:focus:not(:focus-visible), a:focus:not(:focus-visible) { outline: none; }
 /* =========== Cards =========== */
 .card-shadow { box-shadow: var(--shadow-sm); }
 .card-shadow-lg { box-shadow: var(--shadow-md); }
-.card-hover { transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease; }
-.card-hover:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.card-hover { transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.2s ease; }
+.card-hover:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); border-color: var(--border-strong); }
 .card-hover:focus-visible { transform: translateY(-2px); }
 
 /* =========== Motion =========== */

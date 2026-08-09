@@ -75,15 +75,15 @@ export default function Sidebar() {
     <motion.nav
       animate={{ width: isOpen ? 252 : 72 }}
       transition={animationsEnabled ? { duration: 0.25, ease: [0.32, 0.72, 0, 1] } : { duration: 0 }}
-      className="h-screen border-r shrink-0 hidden lg:flex flex-col justify-between p-4 relative select-none"
-      style={{ backgroundColor: 'var(--bg-secondary)', borderColor: 'var(--border-default)' }}
+      className="h-screen border-r shrink-0 hidden lg:flex flex-col justify-between p-4 relative select-none backdrop-blur-xl"
+      style={{ backgroundColor: 'var(--bg-panel)', borderColor: 'var(--border-default)' }}
       aria-label={t('nav.main')}
     >
       <div className="flex flex-col gap-6 overflow-y-auto pr-1 scrollbar-thin">
         <div className="flex items-center justify-between h-10 px-2">
           <button
             onClick={() => router.push(ROUTES.HOME)}
-            className="flex items-center gap-2 cursor-pointer bg-transparent border-none outline-none"
+            className="flex items-center gap-2 cursor-pointer bg-transparent border-none outline-none icon-btn p-2"
             aria-label={t('nav.home')}
           >
             {isOpen ? (
@@ -105,7 +105,7 @@ export default function Sidebar() {
               setIsOpen(next);
               localStorage.setItem('vidyguide_sidebar', next ? 'expanded' : 'collapsed');
             }}
-            className="p-1.5 rounded-lg absolute -right-3 top-5 z-50 transition-all duration-200"
+            className="p-1.5 rounded-lg absolute -right-3 top-5 z-50 transition-all duration-200 icon-btn"
             style={{ backgroundColor: 'var(--bg-tertiary)', color: 'var(--text-secondary)', border: '1px solid var(--border-default)' }}
             aria-label={isOpen ? 'Collapse sidebar' : 'Expand sidebar'}
           >
@@ -123,7 +123,7 @@ export default function Sidebar() {
                 key={item.href}
                 href={item.href}
                 title={isOpen ? undefined : label}
-                className="relative flex items-center gap-3 p-2.5 rounded-lg w-full transition-colors duration-150 group"
+                className="relative flex items-center gap-3 p-2.5 rounded-lg w-full nav-item"
                 style={{
                   color: isActive ? 'var(--accent)' : 'var(--text-secondary)',
                   backgroundColor: isActive ? 'var(--accent-10)' : 'transparent',
@@ -160,7 +160,7 @@ export default function Sidebar() {
           <button
             onClick={logout}
             title={isOpen ? undefined : t('nav.logout')}
-            className="flex items-center gap-3 p-2.5 rounded-lg w-full transition-all duration-200"
+            className="flex items-center gap-3 p-2.5 rounded-lg w-full nav-item"
             style={{ color: 'var(--text-secondary)' }}
           >
             <LogOut size={18} className="shrink-0" style={{ color: 'var(--text-muted)' }} />
@@ -171,7 +171,7 @@ export default function Sidebar() {
             <Link
               href={ROUTES.AUTH}
               title={isOpen ? undefined : t('nav.signIn')}
-              className="flex items-center gap-3 p-2.5 rounded-lg w-full transition-all duration-200"
+              className="flex items-center gap-3 p-2.5 rounded-lg w-full nav-item"
               style={{ color: 'var(--text-secondary)' }}
             >
               <LogIn size={18} className="shrink-0" style={{ color: 'var(--text-muted)' }} />
@@ -180,7 +180,7 @@ export default function Sidebar() {
             <Link
               href={ROUTES.AUTH + '?mode=register'}
               title={isOpen ? undefined : t('nav.register')}
-              className="flex items-center gap-3 p-2.5 rounded-lg w-full transition-all duration-200"
+              className="flex items-center gap-3 p-2.5 rounded-lg w-full nav-item"
               style={{ color: 'var(--text-secondary)' }}
             >
               <UserPlus size={18} className="shrink-0" style={{ color: 'var(--text-muted)' }} />

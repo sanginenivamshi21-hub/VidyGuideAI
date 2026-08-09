@@ -415,10 +415,10 @@ export default function SettingsPage() {
                     key={theme.id}
                     onClick={() => update('theme', theme.id)}
                     aria-pressed={isActive}
-                    className="flex flex-col items-center gap-2 p-4 rounded-xl border transition-all hover:-translate-y-0.5"
+                    className="flex flex-col items-center gap-2 p-4 rounded-xl border transition-all hover:-translate-y-0.5 hover:border-[var(--border-strong)]"
                     style={{
                       borderColor: isActive ? 'var(--accent)' : 'var(--border-default)',
-                      backgroundColor: isActive ? 'var(--accent-10)' : 'var(--bg-input)',
+                      backgroundColor: isActive ? 'var(--accent-10)' : 'var(--bg-card)',
                       boxShadow: isActive ? '0 0 0 1px var(--accent-ring)' : 'none',
                     }}
                   >
@@ -440,7 +440,7 @@ export default function SettingsPage() {
                   <button
                     key={c.value}
                     onClick={() => update('accentColor', c.value)}
-                    className={`w-9 h-9 rounded-full flex items-center justify-center transition-all ${c.class}`}
+                    className={`w-9 h-9 rounded-full flex items-center justify-center transition-all hover:scale-110 active:scale-95 ${c.class}`}
                     style={{
                       boxShadow: isActive ? '0 0 0 3px var(--accent-ring)' : 'none',
                       transform: isActive ? 'scale(1.12)' : 'scale(1)',
@@ -616,7 +616,7 @@ export default function SettingsPage() {
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
             placeholder={t('settings.searchPlaceholder')}
-            className="input-field pl-9"
+            className="input-field input-field-icon-sm"
             aria-label={t('settings.searchPlaceholder')}
           />
         </div>
@@ -630,7 +630,7 @@ export default function SettingsPage() {
             <button
               key={tab.id}
               onClick={() => { setActiveTab(tab.id); setSearchQuery(''); }}
-              className="relative flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium whitespace-nowrap transition-colors touch-manipulation"
+              className="relative flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium whitespace-nowrap tab-btn touch-manipulation"
               aria-pressed={isActive}
               style={{
                 backgroundColor: isActive ? 'var(--accent-10)' : 'transparent',
@@ -650,7 +650,7 @@ export default function SettingsPage() {
               <div key={group.tab} className="space-y-4">
                 <button
                   onClick={() => { setActiveTab(group.tab); setSearchQuery(''); }}
-                  className="text-[10px] font-bold uppercase tracking-widest flex items-center gap-1.5"
+                  className="text-[10px] font-bold uppercase tracking-widest flex items-center gap-1.5 rounded-lg px-2 py-1 -mx-2 row-hover"
                   style={{ color: 'var(--accent)' }}
                 >
                   {tabs.find(t => t.id === group.tab)?.label}

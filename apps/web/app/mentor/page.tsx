@@ -370,8 +370,6 @@ export default function MentorPage() {
         const reader = res.body?.getReader();
         if (!reader) throw new Error('No reader');
 
-        setThinking(false);
-
         const decoder = new TextDecoder();
         let fullContent = '';
 
@@ -396,6 +394,7 @@ export default function MentorPage() {
                 if (data.done) break;
                 if (data.error) throw new Error(data.error);
                 if (data.content) {
+                  setThinking(false);
                   fullContent += data.content;
                   setMessages((prev) => {
                     const next = [...prev];

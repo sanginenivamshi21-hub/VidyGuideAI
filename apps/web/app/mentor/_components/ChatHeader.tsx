@@ -36,7 +36,7 @@ export default function ChatHeader({
       <div className="flex items-center gap-2">
         <button
           onClick={onToggleDrawer}
-          className="lg:hidden p-2 -ml-1 rounded-lg transition-colors touch-manipulation"
+          className="lg:hidden p-2 -ml-1 rounded-lg transition-colors touch-manipulation icon-btn"
           style={{ color: 'var(--text-secondary)' }}
           aria-label={t('nav.openConversations')}
         >
@@ -44,7 +44,7 @@ export default function ChatHeader({
         </button>
         <button
           onClick={onToggleDrawer}
-          className="lg:hidden p-1 -ml-2 rounded-lg transition-colors"
+          className="lg:hidden p-1 -ml-2 rounded-lg transition-colors icon-btn"
           aria-label="Logo"
         >
           <Logo size={22} />
@@ -52,7 +52,7 @@ export default function ChatHeader({
         {onToggleSidebar && (
           <button
             onClick={onToggleSidebar}
-            className="hidden lg:flex p-2 -ml-1 rounded-lg transition-colors touch-manipulation"
+            className="hidden lg:flex p-2 -ml-1 rounded-lg transition-colors touch-manipulation icon-btn"
             style={{ color: 'var(--text-secondary)' }}
             aria-label={showSidebar ? 'Hide sidebar' : 'Show sidebar'}
           >
@@ -68,7 +68,7 @@ export default function ChatHeader({
         {hasMessages && (
           <button
             onClick={onNewChat}
-            className="hidden lg:block p-2 rounded-lg transition-colors touch-manipulation"
+            className="hidden lg:block p-2 rounded-lg transition-colors touch-manipulation icon-btn"
             style={{ color: 'var(--text-secondary)' }}
             title={t('mentor.newChat')}
             aria-label={t('mentor.newChat')}
@@ -78,7 +78,7 @@ export default function ChatHeader({
         )}
         <button
           onClick={onToggleShortcuts}
-          className="p-2 rounded-lg transition-colors touch-manipulation"
+          className="p-2 rounded-lg transition-colors touch-manipulation icon-btn"
           style={{ color: 'var(--text-secondary)' }}
           title="Keyboard shortcuts"
           aria-label="Keyboard shortcuts"

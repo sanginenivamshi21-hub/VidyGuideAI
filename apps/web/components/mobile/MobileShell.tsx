@@ -187,12 +187,11 @@ export default function MobileShell({ children }: { children: React.ReactNode })
     <DrawerContext.Provider value={{ isOpen, open, close }}>
       <div
         className="flex flex-col h-dvh overflow-hidden safe-area-top"
-        style={{ backgroundColor: 'var(--bg-primary)' }}
         onTouchStart={(e) => { touchStartX.current = e.touches[0].clientX; }}
         onTouchEnd={handleSwipeOpen}
       >
         {!isMentor && (
-          <header className="flex items-center justify-between px-3 py-2 shrink-0 z-10" style={{ borderBottom: '1px solid var(--border-default)', backgroundColor: 'var(--bg-primary)' }}>
+          <header className="flex items-center justify-between px-3 py-2 shrink-0 z-10 backdrop-blur-xl" style={{ borderBottom: '1px solid var(--border-default)', backgroundColor: 'var(--bg-panel)' }}>
             <HamburgerButton onClick={open} />
             <span className="text-xs font-semibold truncate max-w-[160px]" style={{ color: 'var(--text-secondary)' }}>
               {getPageTitle()}
@@ -202,12 +201,12 @@ export default function MobileShell({ children }: { children: React.ReactNode })
         )}
 
         {isMentor && (
-          <header className="flex items-center justify-between px-3 py-2 shrink-0 z-10" style={{ borderBottom: '1px solid var(--border-default)', backgroundColor: 'var(--bg-primary)' }}>
+          <header className="flex items-center justify-between px-3 py-2 shrink-0 z-10 backdrop-blur-xl" style={{ borderBottom: '1px solid var(--border-default)', backgroundColor: 'var(--bg-panel)' }}>
             <HamburgerButton onClick={open} />
             <span className="text-xs font-bold" style={{ color: 'var(--text-primary)' }}>{t('nav.aiMentor')}</span>
             <button
               onClick={() => navigateAndClose(ROUTES.MENTOR)}
-              className="p-1.5 rounded-lg transition-colors"
+              className="p-1.5 rounded-lg transition-colors icon-btn"
               style={{ color: 'var(--text-secondary)' }}
               aria-label="New chat"
             >
@@ -249,8 +248,8 @@ export default function MobileShell({ children }: { children: React.ReactNode })
                 transition={{ type: 'spring', damping: 28, stiffness: 300, mass: 0.8 }}
                 onTouchStart={handleTouchStart}
                 onTouchEnd={handleTouchEnd}
-                className="fixed left-0 top-0 bottom-0 w-[280px] max-w-[85vw] z-50 flex flex-col shadow-2xl"
-                style={{ backgroundColor: 'var(--bg-primary)', borderRight: '1px solid var(--border-default)' }}
+                className="fixed left-0 top-0 bottom-0 w-[280px] max-w-[85vw] z-50 flex flex-col shadow-2xl backdrop-blur-xl"
+                style={{ backgroundColor: 'var(--bg-panel)', borderRight: '1px solid var(--border-default)' }}
               >
                 {/* Premium Drawer Header */}
                 <div className="shrink-0 px-4 pt-6 pb-4" style={{ borderBottom: '1px solid var(--border-subtle)' }}>
@@ -258,7 +257,7 @@ export default function MobileShell({ children }: { children: React.ReactNode })
                     <Logo size={26} />
                     <button
                       onClick={close}
-                      className="p-1.5 rounded-lg transition-colors touch-manipulation"
+                      className="p-1.5 rounded-lg transition-colors touch-manipulation icon-btn"
                       style={{ color: 'var(--text-tertiary)' }}
                       aria-label="Close navigation"
                     >
@@ -331,7 +330,7 @@ export default function MobileShell({ children }: { children: React.ReactNode })
                           <button
                             key={item.href}
                             onClick={() => navigateAndClose(item.href)}
-                            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs transition-all mb-0.5 active:scale-[0.98]"
+                            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs nav-item mb-0.5 active:scale-[0.98]"
                             style={{
                               color: isActive ? 'var(--accent)' : 'var(--text-secondary)',
                               backgroundColor: isActive ? 'var(--accent-10)' : 'transparent',
@@ -359,7 +358,7 @@ export default function MobileShell({ children }: { children: React.ReactNode })
                         <button
                           key={opt.value}
                           onClick={() => handleThemeChange(opt.value)}
-                          className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[10px] font-semibold transition-all active:scale-90"
+                          className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[10px] font-semibold tab-btn active:scale-90"
                           style={{
                             backgroundColor: isActive ? 'var(--accent-10)' : 'transparent',
                             color: isActive ? 'var(--accent)' : 'var(--text-muted)',
@@ -377,10 +376,10 @@ export default function MobileShell({ children }: { children: React.ReactNode })
                       <button
                         key={accent}
                         onClick={() => handleAccentChange(accent)}
-                        className="w-5 h-5 rounded-full transition-all active:scale-90"
+                        className="w-5 h-5 rounded-full transition-all active:scale-90 hover:scale-110"
                         style={{
                           backgroundColor: `var(--accent-${accent === currentAccent ? '20' : '10'})`,
-                          outline: accent === currentAccent ? '2px solid var(--accent)' : 'none',
+                          outline: accent === currentAccent ? '2px solid var(--accent)' : '1px solid var(--border-default)',
                           outlineOffset: '2px',
                         }}
                         aria-label={`${accent} accent`}
@@ -412,7 +411,7 @@ export default function MobileShell({ children }: { children: React.ReactNode })
                     ) : (
                     <button
                       onClick={() => setConfirmLogout(true)}
-                      className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs transition-all active:scale-[0.98]"
+                      className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs nav-item active:scale-[0.98]"
                       style={{ color: 'var(--text-secondary)' }}
                     >
                       <LogOut size={16} />
@@ -422,7 +421,7 @@ export default function MobileShell({ children }: { children: React.ReactNode })
                   ) : (
                     <button
                       onClick={() => navigateAndClose(ROUTES.AUTH)}
-                      className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs transition-all active:scale-[0.98]"
+                      className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs nav-item active:scale-[0.98]"
                       style={{ color: 'var(--text-secondary)' }}
                     >
                       <LogOut size={16} />

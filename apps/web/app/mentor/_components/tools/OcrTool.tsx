@@ -44,12 +44,17 @@ export default function OcrTool({ onComplete }: OcrToolProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-xs text-slate-400 leading-relaxed">
+      <p className="text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
         Upload a scanned resume, document, or image. I'll extract the text using OCR.
       </p>
       <div
         onClick={() => inputRef.current?.click()}
-        className="border-2 border-dashed border-slate-700 hover:border-amber-500/40 bg-slate-950/50 rounded-xl p-6 flex flex-col items-center justify-center gap-3 transition-all cursor-pointer active:scale-[0.99]"
+        className="border-2 border-dashed rounded-xl p-6 flex flex-col items-center justify-center gap-3 transition-all cursor-pointer active:scale-[0.99] hover:border-[var(--accent)]/40"
+        style={{ borderColor: 'var(--border-strong)', backgroundColor: 'var(--bg-input)' }}
+        role="button"
+        tabIndex={0}
+        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); inputRef.current?.click(); } }}
+        aria-label="Select a file to scan"
       >
         <input
           ref={inputRef}
@@ -58,32 +63,32 @@ export default function OcrTool({ onComplete }: OcrToolProps) {
           onChange={handleFileChange}
           className="hidden"
         />
-        <div className="p-3 bg-slate-900 border border-slate-800 rounded-full text-slate-400">
+        <div className="p-3 rounded-full icon-box">
           {loading ? <Loader2 className="animate-spin" size={24} /> : <ScanLine size={24} />}
         </div>
         <div className="text-center">
-          <p className="text-sm font-semibold text-white">{file ? file.name : 'Tap to select file'}</p>
-          <p className="text-xs text-slate-500 mt-0.5">PDF, JPG, PNG, WebP</p>
+          <p className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>{file ? file.name : 'Tap to select file'}</p>
+          <p className="text-xs mt-0.5" style={{ color: 'var(--text-tertiary)' }}>PDF, JPG, PNG, WebP</p>
         </div>
       </div>
       {file && !loading && (
-        <div className="flex items-center gap-2 px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl">
-          <span className="flex-1 text-xs text-slate-400 truncate">{file.name}</span>
-          <button onClick={() => setFile(null)} className="p-1 rounded hover:bg-slate-800 text-slate-500 hover:text-red-400">
+        <div className="flex items-center gap-2 px-3 py-2 rounded-xl surface-card">
+          <span className="flex-1 text-xs truncate" style={{ color: 'var(--text-secondary)' }}>{file.name}</span>
+          <button onClick={() => setFile(null)} className="p-1 rounded icon-btn" style={{ color: 'var(--text-tertiary)' }} aria-label="Remove file">
             <Trash2 size={14} />
           </button>
         </div>
       )}
       {error && (
-        <div className="flex items-center gap-2 p-3 bg-red-500/10 border border-red-500/20 rounded-xl text-xs text-red-400">
-          <AlertCircle size={14} />
+        <div className="alert alert-error">
+          <AlertCircle size={14} className="shrink-0" />
           {error}
         </div>
       )}
       <button
         onClick={handleSubmit}
         disabled={loading || !file}
-        className="w-full py-3 bg-amber-500 hover:bg-amber-600 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-bold rounded-xl transition-all active:scale-[0.98] flex items-center justify-center gap-2"
+        className="btn btn-primary w-full py-3"
       >
         {loading ? (
           <><Loader2 size={16} className="animate-spin" /> Scanning...</>

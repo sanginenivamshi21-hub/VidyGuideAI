@@ -158,7 +158,7 @@ export default function HistoryPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={t('history.searchLogs')}
-            className="input-field pl-9"
+            className="input-field input-field-icon-sm"
             aria-label={t('history.searchLogs')}
           />
         </div>
@@ -229,7 +229,7 @@ export default function HistoryPage() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={animationsEnabled ? { opacity: 0, scale: 0.97 } : undefined}
                   onClick={() => setSelectedItem(item)}
-                  className="p-3.5 rounded-xl border cursor-pointer flex flex-col gap-2 transition-all"
+                  className="p-3.5 rounded-xl border cursor-pointer flex flex-col gap-2 row-hover"
                   role="button"
                   tabIndex={0}
                   onKeyDown={e => { if (e.key === 'Enter') setSelectedItem(item); }}

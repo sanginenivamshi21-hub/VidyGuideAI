@@ -159,7 +159,7 @@ export default function VoiceRecorder({ open, onClose, onResult, lang }: VoiceRe
   };
 
   const getMicGlow = () => {
-    if (state === 'recording') return { boxShadow: `0 0 ${20 + amplitude * 30}px ${10 + amplitude * 15}px rgba(16,185,129,${0.15 + amplitude * 0.25})` };
+    if (state === 'recording') return { boxShadow: `0 0 ${20 + amplitude * 30}px ${10 + amplitude * 15}px color-mix(in srgb, var(--accent) ${Math.round(15 + amplitude * 25)}%, transparent)` };
     return {};
   };
 
@@ -181,12 +181,12 @@ export default function VoiceRecorder({ open, onClose, onResult, lang }: VoiceRe
             exit={{ y: 60, opacity: 0, scale: 0.96 }}
             transition={{ type: 'spring', damping: 28, stiffness: 300, mass: 0.9 }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full sm:max-w-sm rounded-t-3xl sm:rounded-3xl p-7 flex flex-col items-center gap-5 safe-area-bottom"
-            style={{ backgroundColor: 'var(--bg-primary)', border: '1px solid var(--border-default)' }}
+            className="w-full sm:max-w-sm rounded-t-3xl sm:rounded-3xl p-7 flex flex-col items-center gap-5 safe-area-bottom backdrop-blur-xl"
+            style={{ backgroundColor: 'var(--bg-panel)', border: '1px solid var(--border-default)' }}
           >
             <button
               onClick={onClose}
-              className="absolute top-3.5 right-3.5 p-2 rounded-full transition-colors touch-manipulation"
+              className="absolute top-3.5 right-3.5 p-2 rounded-full transition-colors touch-manipulation icon-btn"
               style={{ color: 'var(--text-tertiary)' }}
               aria-label="Close"
             >
@@ -213,7 +213,7 @@ export default function VoiceRecorder({ open, onClose, onResult, lang }: VoiceRe
                   animate={{ opacity: [1, 0.6, 1] }}
                   transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
                 >
-                  <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: '#ef4444' }} />
+                  <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: 'var(--error)' }} />
                   <span className="text-2xl font-mono font-bold tracking-widest" style={{ color: 'var(--text-primary)' }}>
                     {formatTime(elapsed)}
                   </span>
@@ -251,8 +251,8 @@ export default function VoiceRecorder({ open, onClose, onResult, lang }: VoiceRe
 
             {(state === 'error' || state === 'no-speech' || state === 'denied') && (
               <div className="flex flex-col items-center gap-2 py-2">
-                <AlertCircle size={24} className="text-red-400" />
-                <span className="text-xs font-semibold text-red-400">{errorMsg}</span>
+                <AlertCircle size={24} style={{ color: 'var(--error)' }} />
+                <span className="text-xs font-semibold" style={{ color: 'var(--error)' }}>{errorMsg}</span>
               </div>
             )}
 
@@ -261,13 +261,13 @@ export default function VoiceRecorder({ open, onClose, onResult, lang }: VoiceRe
                 <>
                   <motion.div
                     className="absolute rounded-full"
-                    style={{ width: 110, height: 110, backgroundColor: `rgba(16,185,129,${0.04 + amplitude * 0.08})` }}
+                    style={{ width: 110, height: 110, backgroundColor: `color-mix(in srgb, var(--accent) ${Math.round(4 + amplitude * 8)}%, transparent)` }}
                     animate={{ scale: [1, 1.4, 1], opacity: [0.3, 0, 0.3] }}
                     transition={{ duration: 1.6 + (1 - amplitude) * 0.8, repeat: Infinity, ease: 'easeInOut' }}
                   />
                   <motion.div
                     className="absolute rounded-full"
-                    style={{ width: 84, height: 84, backgroundColor: `rgba(16,185,129,${0.06 + amplitude * 0.1})` }}
+                    style={{ width: 84, height: 84, backgroundColor: `color-mix(in srgb, var(--accent) ${Math.round(6 + amplitude * 10)}%, transparent)` }}
                     animate={{ scale: [1, 1.25, 1], opacity: [0.25, 0, 0.25] }}
                     transition={{ duration: 1.3 + (1 - amplitude) * 0.6, repeat: Infinity, ease: 'easeInOut', delay: 0.2 }}
                   />
@@ -279,8 +279,8 @@ export default function VoiceRecorder({ open, onClose, onResult, lang }: VoiceRe
                 style={{
                   backgroundColor:
                     state === 'error' || state === 'no-speech' || state === 'denied'
-                      ? 'rgba(239,68,68,0.12)'
-                      : 'rgba(16,185,129,0.12)',
+                      ? 'var(--error-bg)'
+                      : 'var(--accent-10)',
                   ...getMicGlow(),
                 }}
                 animate={
@@ -303,10 +303,8 @@ export default function VoiceRecorder({ open, onClose, onResult, lang }: VoiceRe
                 ) : (
                   <Mic
                     size={26}
-                    className={
-                      state === 'error' || state === 'no-speech' || state === 'denied' ? 'text-red-400' : ''
-                    }
-                    style={{ color: state === 'error' || state === 'no-speech' || state === 'denied' ? undefined : 'var(--accent)' }}
+                    className={state === 'error' || state === 'no-speech' || state === 'denied' ? '' : ''}
+                    style={{ color: state === 'error' || state === 'no-speech' || state === 'denied' ? 'var(--error)' : 'var(--accent)' }}
                   />
                 )}
               </motion.div>
@@ -340,8 +338,8 @@ export default function VoiceRecorder({ open, onClose, onResult, lang }: VoiceRe
                       }, 600);
                     }, 500);
                   }}
-                  className="px-5 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2"
-                  style={{ color: '#ef4444', backgroundColor: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.2)' }}
+                  className="px-5 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2 btn-danger"
+                  style={{ backgroundColor: 'var(--error-bg)', border: '1px solid var(--error-border)' }}
                 >
                   <StopCircle size={16} />
                   Stop
